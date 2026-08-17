@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard 360 - TM de México</title>
+    <link rel="icon" type="image/png" href="Roseta.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #0f172a;
+        }
+
+        .tm-shadow {
+            box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.15);
+        }
+
+        .nav-tab {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .nav-tab.active {
+            color: #facc15;
+            border-bottom: 2px solid #facc15;
+        }
+
+        @media print {
+            @page {
+                margin: 0.5cm;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                margin: 0 !important;
+            }
+
+            header,
+            .no-print,
+            .nav-tab {
+                display: none !important;
+            }
+
+            button {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col text-slate-100">
+
+    <header
+        class="w-full bg-slate-900 border-b-4 border-[#facc15] py-3 px-6 shadow-md flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <a href="encuesta-360.html"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-colors mr-2">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Encuesta 360
+            </a>
+            <div class="flex items-center">
+                <img src="tmologo.png" alt="TM de México" class="h-9 w-auto object-contain px-2 rounded">
+            </div>
+        </div>
+        <button id="btn-logout"
+            class="hidden bg-slate-800 hover:bg-[#facc15] hover:text-slate-950 border border-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition-all flex items-center gap-2 uppercase tracking-wider">
+            <i class="fa-solid fa-power-off"></i> Salir
+        </button>
+    </header>
+
+    <main id="main-content" class="flex-grow p-4 md:p-8 flex items-center justify-center">
+        <!-- Auth Container -->
+        <div id="auth-container"
+            class="w-full max-w-md bg-slate-900 rounded-2xl shadow-xl border border-slate-800 p-8 space-y-6 tm-shadow">
+            <div class="text-center space-y-2">
+                <div class="text-4xl text-[#facc15] mb-2"><i class="fa-solid fa-user-shield"></i></div>
+                <h2 class="text-xl font-extrabold text-white uppercase tracking-tight">Acceso Dashboard 360</h2>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <input type="email" id="login-email" placeholder="Correo electrónico" required
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-[#facc15] outline-none text-base">
+                <input type="password" id="login-password" placeholder="Contraseña" required
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-[#facc15] outline-none text-base">
+                <button type="submit"
+                    class="w-full bg-[#facc15] hover:bg-yellow-400 text-slate-950 font-bold py-3 rounded-lg transition-all text-xs uppercase tracking-wider">Entrar</button>
+            </form>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard-content" class="hidden w-full max-w-6xl mx-auto space-y-6">
+            <div
+                class="no-print bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-wrap gap-4 items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white uppercase">Resultados Generales 360</h2>
+                </div>
+                <div class="flex gap-4">
+                    <select id="filter-dept"
+                        class="bg-white text-slate-900 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer">
+                        <option value="todos">Todas las Áreas</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Métricas generales -->
+            <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Evaluaciones Realizadas</p>
+                    <h3 class="text-2xl font-black text-white" id="metric-total">0</h3>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Índice Promedio General 360</p>
+                    <h3 class="text-2xl font-black text-white" id="metric-avg">0.0%</h3>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-amber-400 font-bold uppercase">Autoevaluación Promedio Global</p>
+                    <h3 class="text-lg font-black text-white truncate" id="metric-auto">0.0</h3>
+                </div>
+            </div>
+
+            <!-- Pestañas de navegación -->
+            <div class="no-print flex border-b border-slate-800 gap-4 overflow-x-auto">
+                <button onclick="switchTab('tab-gen', this)"
+                    class="nav-tab active px-2 py-2 text-xs uppercase font-bold whitespace-nowrap">General</button>
+                <button onclick="switchTab('tab-areas', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap">Análisis por Área</button>
+                <button onclick="switchTab('tab-texto', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap">Comentarios y
+                    Sugerencias</button>
+                <button onclick="switchTab('tab-auto', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap">Autoevaluaciones</button>
+            </div>
+
+            <!-- Tab General -->
+            <div id="tab-gen" class="no-print space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div
+                        class="bg-slate-900 p-5 rounded-xl border border-slate-800 h-80 relative flex items-center justify-center">
+                        <canvas id="chart-radar"></canvas>
+                    </div>
+                    <div
+                        class="bg-slate-900 p-5 rounded-xl border border-slate-800 h-80 relative flex items-center justify-center">
+                        <canvas id="chart-areas"></canvas>
+                    </div>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-white uppercase mb-4 tracking-wider">Satisfacción Consolidada por
+                        Área Evaluada</h3>
+                    <div id="grid-satisfaccion-area" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Tab Áreas -->
+            <div id="tab-areas" class="no-print hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+                <h3 class="text-lg font-bold text-white uppercase tracking-wider">Desglose Detallado por Preguntas y
+                    Competencias</h3>
+                <div id="container-detalle-preguntas" class="space-y-4"></div>
+            </div>
+
+            <!-- Tab Comentarios -->
+            <div id="tab-texto" class="no-print hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+                <h3 class="text-lg font-bold text-white uppercase tracking-wider">Áreas de Oportunidad y Sugerencias de
+                    Mejora</h3>
+                <div id="container-texto" class="space-y-4"></div>
+            </div>
+
+            <!-- Tab Autoevaluación -->
+            <div id="tab-auto" class="no-print hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+                <h3 class="text-lg font-bold text-white uppercase tracking-wider">Historial de Autoevaluaciones de
+                    Desempeño Directivo</h3>
+                <div id="container-autoevaluacion" class="space-y-4"></div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD3A6VRxl-C1n7MJE9Pm0e1G48R7xPnvgQ",
+            authDomain: "tmo-4818b.firebaseapp.com",
+            projectId: "tmo-4818b",
+            storageBucket: "tmo-4818b.firebasestorage.app",
+            messagingSenderId: "693867156264",
+            appId: "1:693867156264:web:a0f29057e8375cb18df61d",
+            measurementId: "G-NYD5MMS93L"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let respuestas360 = [], charts = {}, currentTab = 'tab-gen';
+
+        // Porcentaje asignado a las respuestas 
+        const scoreWeightMap = {
+            1: 0,
+            2: 40,
+            3: 55,
+            4: 85,
+            5: 100
+        };
+
+        const labelMap = {
+            1: "Casi siempre es falso",
+            2: "Frecuentemente es falso",
+            3: "A veces es falso/verdadero",
+            4: "Frecuentemente es verdad",
+            5: "Casi siempre es verdad"
+        };
+        const tmYellow = "#facc15";
+
+        function formatOneDecimal(num) {
+            return (Math.floor(num * 10) / 10).toFixed(1);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById("auth-container").classList.add("hidden");
+                document.getElementById("dashboard-content").classList.remove("hidden");
+                document.getElementById("btn-logout").classList.remove("hidden");
+                document.getElementById("main-content").classList.remove("items-center", "justify-center");
+                loadData();
+            } else {
+                document.getElementById("auth-container").classList.add("hidden");
+                document.getElementById("dashboard-content").classList.add("hidden");
+                document.getElementById("btn-logout").classList.add("hidden");
+                document.getElementById("main-content").classList.add("items-center", "justify-center");
+            }
+        });
+
+        document.getElementById("login-form").onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                await signInWithEmailAndPassword(auth, document.getElementById("login-email").value, document.getElementById("login-password").value);
+            } catch (e) {
+                alert("Error de acceso: " + e.message);
+            }
+        };
+
+        document.getElementById("btn-logout").onclick = async () => {
+            await signOut(auth);
+            window.location.href = "login-360.html";
+        };
+
+        async function loadData() {
+            try {
+                const snap = await getDocs(collection(db, "respuestas_360"));
+                respuestas360 = snap.docs.map(d => d.data());
+
+                const deptos = [...new Set(respuestas360.map(r => r.deptoEvaluado))];
+                document.getElementById("filter-dept").innerHTML = '<option value="todos">Todas las Áreas</option>' + deptos.map(d => `<option value="${d}">${d}</option>`).join('');
+
+                render();
+            } catch (e) {
+                console.error("Error cargando respuestas 360:", e);
+            }
+        }
+
+        window.switchTab = (id, btn) => {
+            currentTab = id;
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            ['tab-gen', 'tab-areas', 'tab-texto', 'tab-auto'].forEach(t => document.getElementById(t).classList.toggle('hidden', t !== id));
+            render();
+        };
+
+        function render() {
+            const fDept = document.getElementById("filter-dept").value;
+
+            let data = respuestas360.filter(r =>
+                (fDept === "todos" || r.deptoEvaluado === fDept)
+            );
+
+            document.getElementById("metric-total").innerText = data.length;
+
+            let groupScores = {};
+            let areaScores = {};
+            let autoevaluaciones = [];
+            let totalWeightedSum = 0;
+            let totalCount = 0;
+
+            data.forEach(r => {
+                (r.respuestas || []).forEach(q => {
+                    const grupo = q.grupo || "General";
+
+                    if (q.id === "11") {
+                        autoevaluaciones.push({
+                            evaluador: r.evaluador,
+                            depto: r.deptoEvaluado,
+                            nota: q.texto,
+                            justificacion: q.justificacion || "Sin justificación registrada.",
+                            fecha: r.fecha
+                        });
+                        return;
+                    }
+                    if (q.id === "9" || q.id === "10") return;
+
+                    const pts = Number(q.puntos) || 1;
+                    const ponderado = scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0;
+
+                    totalWeightedSum += ponderado;
+                    totalCount++;
+
+                    if (!groupScores[grupo]) groupScores[grupo] = { sum: 0, count: 0 };
+                    groupScores[grupo].sum += ponderado;
+                    groupScores[grupo].count++;
+
+                    const depto = r.deptoEvaluado || "General";
+                    if (!areaScores[depto]) areaScores[depto] = { sum: 0, count: 0 };
+                    areaScores[depto].sum += ponderado;
+                    areaScores[depto].count++;
+                });
+            });
+
+            const globalAvg = totalCount > 0 ? (totalWeightedSum / totalCount) : 0;
+            document.getElementById("metric-avg").innerText = formatOneDecimal(globalAvg) + "%";
+
+            let autoAvg = autoevaluaciones.length > 0 ? (autoevaluaciones.reduce((acc, curr) => acc + Number(curr.nota), 0) / autoevaluaciones.length) : 0;
+            document.getElementById("metric-auto").innerText = formatOneDecimal(autoAvg);
+
+            if (currentTab === 'tab-gen') drawGen(groupScores, areaScores, data);
+            else if (currentTab === 'tab-areas') drawAreasDetail(data);
+            else if (currentTab === 'tab-texto') drawTextComments(data);
+            else if (currentTab === 'tab-auto') drawAutoevaluaciones(autoevaluaciones);
+        }
+
+        function drawGen(groupScores, areaScores, data) {
+            destroy('chart-radar'); destroy('chart-areas');
+
+            const groupLabels = Object.keys(groupScores);
+            const groupValues = groupLabels.map(g => formatOneDecimal(groupScores[g].sum / groupScores[g].count));
+
+            charts['chart-radar'] = new Chart(document.getElementById("chart-radar"), {
+                type: 'radar',
+                data: {
+                    labels: groupLabels,
+                    datasets: [{
+                        label: 'Desempeño por Categoría (%)',
+                        data: groupValues,
+                        backgroundColor: 'rgba(250, 204, 21, 0.2)',
+                        borderColor: tmYellow,
+                        pointBackgroundColor: tmYellow,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0, max: 100,
+                            ticks: { color: '#94a3b8', backdropColor: 'transparent' },
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            angleLines: { color: 'rgba(255,255,255,0.1)' },
+                            pointLabels: { color: 'white', font: { size: 10, weight: 'bold' } }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const areaLabels = Object.keys(areaScores);
+            const areaValues = areaLabels.map(a => formatOneDecimal(areaScores[a].sum / areaScores[a].count));
+
+            charts['chart-areas'] = new Chart(document.getElementById("chart-areas"), {
+                type: 'bar',
+                data: {
+                    labels: areaLabels,
+                    datasets: [{
+                        label: 'Satisfacción por Área (%)',
+                        data: areaValues,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 0, max: 100, ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: 'white' }, grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const gridArea = document.getElementById("grid-satisfaccion-area");
+            gridArea.innerHTML = Object.keys(areaScores).map(area => {
+                const perc = formatOneDecimal(areaScores[area].sum / areaScores[area].count);
+                return `<div class="bg-slate-800 p-4 rounded-lg border border-slate-700">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase truncate">${area}</p>
+                    <h3 class="text-xl font-black text-[#facc15]">${perc}%</h3>
+                </div>`;
+            }).join('') || '<p class="text-slate-400 text-xs col-span-4">No hay datos suficientes.</p>';
+        }
+
+        function drawAreasDetail(data) {
+            const container = document.getElementById("container-detalle-preguntas");
+            container.innerHTML = "";
+
+            let questionMap = {};
+            data.forEach(r => {
+                (r.respuestas || []).forEach(q => {
+                    if (q.id === "9" || q.id === "10" || q.id === "11") return;
+                    if (!questionMap[q.pregunta]) {
+                        questionMap[q.pregunta] = { grupo: q.grupo, totalPts: 0, count: 0, votes: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+                    }
+                    const pts = Number(q.puntos) || 1;
+                    if (questionMap[q.pregunta].votes[pts] !== undefined) questionMap[q.pregunta].votes[pts]++;
+                    questionMap[q.pregunta].totalPts += (scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0);
+                    questionMap[q.pregunta].count++;
+                });
+            });
+
+            const keys = Object.keys(questionMap);
+            if (keys.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-4">No hay registros cuantitativos.</p>`;
+                return;
+            }
+
+            keys.forEach(qText => {
+                const qData = questionMap[qText];
+                const avg = qData.count > 0 ? formatOneDecimal(qData.totalPts / qData.count) : "0.0";
+
+                let barsHtml = '';
+                [1, 2, 3, 4, 5].forEach(score => {
+                    const votes = qData.votes[score];
+                    const maxVotes = Math.max(...Object.values(qData.votes), 1);
+                    const widthPercent = (votes / maxVotes) * 100;
+                    const labelText = labelMap[score] || `Nivel ${score}`;
+                    let textColor = score <= 2 ? 'text-amber-400' : (score === 3 ? 'text-slate-400' : 'text-emerald-400');
+                    let barColor = score <= 2 ? 'bg-[#facc15]' : (score === 3 ? 'bg-slate-500' : 'bg-emerald-500');
+
+                    barsHtml += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="${textColor}">${labelText}</span>
+                                <span class="text-slate-300">${votes} voto${votes === 1 ? '' : 's'}</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${widthPercent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML += `
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-900 pb-2">
+                            <div>
+                                <span class="text-[10px] text-[#facc15] font-black uppercase bg-[#facc15]/10 px-2.5 py-0.5 rounded border border-[#facc15]/20">${qData.grupo}</span>
+                                <h4 class="text-sm font-bold text-slate-100 mt-1">${qText}</h4>
+                            </div>
+                            <span class="text-xs font-black px-3 py-1 bg-[#facc15]/10 text-[#facc15] rounded-lg border border-[#facc15]/20 uppercase">${avg}% SATISFACCIÓN</span>
+                        </div>
+                        <div class="space-y-2 pt-1">${barsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function drawTextComments(data) {
+            const container = document.getElementById("container-texto");
+            container.innerHTML = "";
+            let count = 0;
+
+            data.forEach(r => {
+                (r.respuestas || []).forEach(q => {
+                    if (q.id === "9" || q.id === "10") {
+                        count++;
+                        container.innerHTML += `
+                            <div class="p-5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                                <div class="flex justify-between items-center text-xs font-bold text-[#facc15] border-b border-slate-900 pb-2">
+                                    <span><i class="fa-solid fa-comment-dots mr-1"></i> ${q.pregunta}</span>
+                                    <span class="bg-slate-900 px-2.5 py-1 rounded-lg text-slate-400">Área: ${r.deptoEvaluado} </span>
+                                </div>
+                                <p class="text-sm text-slate-200 leading-relaxed">${q.texto}</p>
+                            </div>
+                        `;
+                    }
+                });
+            });
+
+            if (count === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-6">No hay comentarios ni sugerencias abiertas registradas.</p>`;
+            }
+        }
+
+        function drawAutoevaluaciones(autoevals) {
+            const container = document.getElementById("container-autoevaluacion");
+            container.innerHTML = "";
+
+            if (autoevals.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-6">No hay autoevaluaciones registradas con los filtros actuales.</p>`;
+                return;
+            }
+
+            autoevals.forEach(a => {
+                container.innerHTML += `
+                    <div class="p-5 bg-slate-950 rounded-xl border border-slate-800 space-y-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-900 pb-3">
+                            <div class="space-y-1">
+                                <span class="text-[10px] text-[#facc15] font-black uppercase bg-[#facc15]/10 px-2.5 py-0.5 rounded border border-[#facc15]/20">Evaluador / Líder</span>
+                                <h4 class="text-base font-bold text-white">${a.evaluador}</h4>
+                                <p class="text-xs text-slate-400">Área: <span class="text-slate-200 font-bold">${a.depto}</span> | Fecha: ${new Date(a.fecha).toLocaleDateString()}</p>
+                            </div>
+                            <div class="bg-slate-900 px-6 py-3 rounded-xl border border-slate-800 text-center">
+                                <span class="text-[10px] text-slate-400 block font-bold uppercase">Calificación Directiva</span>
+                                <span class="text-2xl font-black text-[#facc15]">${a.nota} / 10</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1 bg-slate-900 p-4 rounded-lg border border-slate-800/60">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block"><i class="fa-solid fa-quote-left mr-1 text-[#facc15]"></i> ¿Por qué?:</span>
+                            <p class="text-sm text-slate-200 leading-relaxed italic">${a.justificacion}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function destroy(id) { if (charts[id]) charts[id].destroy(); }
+        document.getElementById('filter-dept').onchange = render;
+    </script>
+</body>
+
+</html>

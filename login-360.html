@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Encuesta 360 - TM de México</title>
+    <link rel="icon" type="image/png" href="Roseta.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #0f172a;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white p-8 md:p-10 rounded-3xl shadow-2xl space-y-6">
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl font-black text-slate-900 uppercase">Acceso Encuesta 360</h2>
+            <p class="text-xs text-slate-500">Ingresa tus credenciales corporativas para evaluar a tus pares</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Correo Electrónico</label>
+                <input type="email" id="login-email" required
+                    class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-bold outline-none focus:border-yellow-400 text-sm"
+                    placeholder="correo@troqueladosmodulares.com.mx">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contraseña</label>
+                <input type="password" id="login-password" required
+                    class="w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-bold outline-none focus:border-yellow-400 text-sm"
+                    placeholder="••••••••">
+            </div>
+            <button type="submit"
+                class="w-full bg-[#facc15] hover:bg-yellow-400 text-slate-950 font-black py-4 rounded-xl shadow-lg transition-all uppercase tracking-wider text-sm">
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="border-t pt-4 space-y-3 text-center">
+            <!-- Botón exclusivo para RH / Dashboard -->
+            <a href="login-rh-360.html" class="block w-full bg-slate-900 hover:bg-slate-800 text-[#facc15] font-bold py-3 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md">
+                🔒 Resultados RH (Acceso Restringido)
+            </a>
+            
+            <a href="index.html" class="inline-block text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors">
+                ← Volver al inicio general
+            </a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyD3A6VRxl-C1n7MJE9Pm0e1G48R7xPnvgQ",
+            authDomain: "tmo-4818b.firebaseapp.com",
+            projectId: "tmo-4818b",
+            storageBucket: "tmo-4818b.firebasestorage.app",
+            messagingSenderId: "693867156264",
+            appId: "1:693867156264:web:a0f29057e8375cb18df61d",
+            measurementId: "G-NYD5MMS93L"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        document.getElementById("login-form").onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value;
+            const password = document.getElementById("login-password").value;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                sessionStorage.setItem("lider_360", userCredential.user.email);
+                window.location.href = "encuesta-360.html";
+            } catch (error) {
+                alert("Error de autenticación: Credenciales incorrectas o usuario no registrado.");
+                console.error(error);
+            }
+        };
+    </script>
+</body>
+
+</html>

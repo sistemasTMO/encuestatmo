@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel RH - TM de México</title>
+    <link rel="icon" type="image/png" href="Roseta.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #0f172a;
+        }
+
+        .tm-shadow {
+            box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.15);
+        }
+
+        .nav-tab {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .nav-tab.active {
+            color: #facc15;
+            border-bottom: 2px solid #facc15;
+        }
+
+        /* Estilos exclusivos para la impresión limpia tipo reporte */
+        @media print {
+            @page {
+                margin: 0.5cm;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                margin: 0 !important;
+            }
+
+            header,
+            .no-print,
+            .nav-tab,
+            #dashboard-content>div:not(#tab-informe),
+            .flex.border-b,
+            .grid.grid-cols-2 {
+                display: none !important;
+            }
+
+            #tab-informe {
+                display: block !important;
+                background: white !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                color: black !important;
+                width: 100% !important;
+            }
+
+            #tab-informe * {
+                color: black !important;
+                border-color: #cbd5e1 !important;
+            }
+
+            #tab-informe .bg-slate-950,
+            #tab-informe .bg-slate-900 {
+                background: #f8fafc !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+
+            #tab-informe .text-white {
+                color: #0f172a !important;
+            }
+
+            #tab-informe .text-slate-400 {
+                color: #64748b !important;
+            }
+
+            #tab-informe .text-red-400 {
+                color: #dc2626 !important;
+            }
+
+            #tab-informe [class*="text-"] {
+                color: #000000 !important;
+            }
+
+            #tab-informe div[style*="overflow"],
+            div[class*="overflow"] {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            button {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col text-slate-100">
+
+    <header
+        class="w-full bg-slate-900 border-b-4 border-[#facc15] py-3 px-6 shadow-md flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <a href="index.html"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-colors mr-2">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Encuesta
+            </a>
+            <div class="flex items-center">
+                <img src="tmologo.png" alt="TM de México" class="h-9 w-auto object-contain ">
+            </div>
+        </div>
+        <button id="btn-logout"
+            class="hidden bg-slate-800 hover:bg-[#facc15] hover:text-slate-950 border border-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition-all flex items-center gap-2 uppercase tracking-wider">
+            <i class="fa-solid fa-power-off"></i> Salir
+        </button>
+    </header>
+
+    <main id="main-content" class="flex-grow p-4 md:p-8 flex items-center justify-center">
+        <div id="auth-container"
+            class="w-full max-w-md bg-slate-900 rounded-2xl shadow-xl border border-slate-800 p-8 space-y-6 tm-shadow">
+            <div class="text-center space-y-2">
+                <div class="text-4xl text-[#facc15] mb-2"><i class="fa-solid fa-user-tie"></i></div>
+                <h2 class="text-xl font-extrabold text-white uppercase tracking-tight">Acceso RH</h2>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <input type="email" id="login-email" placeholder="Correo electrónico" required
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-[#facc15] outline-none text-base">
+                <input type="password" id="login-password" placeholder="••••••••" required
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:ring-2 focus:ring-[#facc15] outline-none text-base">
+                <button type="submit"
+                    class="w-full bg-[#facc15] hover:bg-yellow-400 text-slate-950 font-bold py-3 rounded-lg transition-all text-xs uppercase tracking-wider">Entrar</button>
+            </form>
+        </div>
+
+        <div id="dashboard-content" class="hidden w-full max-w-6xl mx-auto space-y-6">
+            <div
+                class="no-print bg-slate-900 p-4 rounded-xl border border-slate-800 flex flex-wrap gap-4 items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white uppercase">Resultados</h2>
+                </div>
+                <div class="flex gap-4">
+                    <select id="filter-type"
+                        class="bg-white text-slate-900 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer">
+                        <option value="todos">Ambos Tipos</option>
+                        <option value="Operativa">Evaluación Operativa</option>
+                        <option value="Liderazgo">Evaluación Liderazgo</option>
+                    </select>
+                    <select id="filter-dept"
+                        class="bg-white text-slate-900 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer">
+                        <option value="todos">Toda la Empresa</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="no-print grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Encuestas</p>
+                    <h3 class="text-2xl font-black text-white" id="metric-total">0</h3>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase">Satisfacción</p>
+                    <h3 class="text-2xl font-black text-white" id="metric-avg">0.0%</h3>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-emerald-500 font-bold uppercase">Mejor Grupo</p>
+                    <h3 class="text-lg font-black text-white truncate" id="metric-top">N/A</h3>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 tm-shadow">
+                    <p class="text-[10px] text-red-500 font-bold uppercase">Grupo con Mayor Área de Oportunidad</p>
+                    <h3 class="text-lg font-black text-white truncate" id="metric-worst">N/A</h3>
+                </div>
+            </div>
+
+            <div class="no-print flex border-b border-slate-800 gap-4 overflow-x-auto">
+                <button onclick="switchTab('tab-gen', this)"
+                    class="nav-tab active px-2 py-2 text-xs uppercase font-bold whitespace-nowrap"
+                    id="btn-tab-gen">General</button>
+                <button onclick="switchTab('tab-preg', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap" id="btn-tab-preg">Análisis
+                    de Preguntas</button>
+                <button onclick="switchTab('tab-grupos', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap" id="btn-tab-grupos">Análisis
+                    por Grupo</button>
+                <button onclick="switchTab('tab-demo', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap" id="btn-tab-demo">Análisis
+                    Demográfico</button>
+                <button onclick="switchTab('tab-texto', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap"
+                    id="btn-tab-texto">Comentarios y Justificaciones</button>
+                <button onclick="switchTab('tab-informe', this)"
+                    class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap text-amber-400"
+                    id="btn-tab-informe"><i class="fa-solid fa-file-contract mr-1"></i> Informe de Resultados</button>
+            </div>
+
+            <div id="tab-gen" class="no-print space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div
+                        class="bg-slate-900 p-5 rounded-xl border border-slate-800 h-80 relative flex items-center justify-center">
+                        <canvas id="chart-part"></canvas>
+                    </div>
+                    <div
+                        class="bg-slate-900 p-5 rounded-xl border border-slate-800 h-80 relative flex items-center justify-center">
+                        <canvas id="chart-groups"></canvas>
+                    </div>
+                </div>
+                <div class="bg-slate-900 p-6 rounded-xl border border-slate-800">
+                    <h3 class="text-sm font-bold text-white uppercase mb-4 tracking-wider">Satisfacción por Área</h3>
+                    <div id="grid-satisfaccion-area" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                </div>
+                <div id="area-details-container" class="hidden space-y-6">
+                    <button onclick="hideAreaDetails()"
+                        class="text-[#facc15] text-xs font-bold flex items-center gap-1 hover:underline">
+                        <i class="fa-solid fa-arrow-left"></i> Volver a General
+                    </button>
+                    <h3 id="area-details-title" class="text-xl font-black text-white uppercase tracking-wider"></h3>
+                    <div id="container-preguntas-area" class="space-y-6"></div>
+                </div>
+            </div>
+
+            <div id="tab-preg" class="no-print hidden bg-slate-900 p-5 rounded-xl border border-slate-800 space-y-4">
+                <select id="select-q"
+                    class="w-full bg-white text-slate-900 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer"></select>
+                <div class="h-64"><canvas id="chart-dist"></canvas></div>
+            </div>
+
+            <div id="tab-grupos" class="no-print hidden space-y-6">
+                <div id="lista-grupos" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                <div id="preguntas-del-grupo"
+                    class="hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+                    <button onclick="hideGrupos()"
+                        class="text-[#facc15] text-xs font-bold flex items-center gap-1 hover:underline">
+                        <i class="fa-solid fa-arrow-left"></i> Volver a grupos
+                    </button>
+                    <h3 id="grupo-details-title" class="text-xl font-black text-white uppercase tracking-wider"></h3>
+                    <div id="container-preguntas-grupo" class="space-y-6"></div>
+                </div>
+            </div>
+
+            <div id="tab-demo" class="no-print hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+                <div
+                    class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4">
+                    <h3 class="text-lg font-bold text-white uppercase tracking-wider">Análisis Demográfico</h3>
+                    <div class="flex items-center gap-2 w-full md:w-auto">
+                        <label for="filter-demo-dept"
+                            class="text-xs font-bold text-slate-400 uppercase whitespace-nowrap">Filtrar Área:</label>
+                        <select id="filter-demo-dept"
+                            class="bg-white text-slate-900 rounded-lg px-3 py-2 text-xs font-bold outline-none cursor-pointer w-full md:w-48">
+                            <option value="todos">Toda la Empresa</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="container-demo" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+
+            <div id="tab-texto" class="no-print hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+                <h3 class="text-lg font-bold text-white uppercase tracking-wider">Comentarios y Justificaciones Abiertas
+                </h3>
+                <div id="container-texto" class="space-y-4"></div>
+            </div>
+
+            <div id="tab-informe"
+                class="hidden bg-slate-900 p-8 rounded-2xl border border-slate-800 space-y-8 tm-shadow">
+                <div class="border-b border-slate-800 pb-4 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-black text-white uppercase tracking-wider">Informe de Resultados</h3>
+                        <p class="text-xs text-slate-400 mt-1">Análisis automatizado de focos rojos, desempeño por área
+                            y cumplimiento de indicador general (≥ 85%)</p>
+                    </div>
+                    <button onclick="window.print()"
+                        class="no-print bg-slate-800 hover:bg-[#facc15] hover:text-slate-950 text-slate-200 text-xs font-bold px-4 py-2 rounded-lg transition-all uppercase flex items-center gap-2 border border-slate-700">
+                        <i class="fa-solid fa-print"></i> Imprimir Informe
+                    </button>
+                </div>
+                <div id="container-informe-content" class="space-y-6"></div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const db = getFirestore(initializeApp({
+            apiKey: "AIzaSyBehblyOuZyQ634esn15ZGP4teSAmOaR3E",
+            authDomain: "sistema-de-encuestas-interno.firebaseapp.com",
+            projectId: "sistema-de-encuestas-interno",
+            storageBucket: "sistema-de-encuestas-interno.firebasestorage.app",
+            messagingSenderId: "229732618643",
+            appId: "1:229732618643:web:5e545e19698e56ecf89866"
+        }));
+
+        let respuestas = [], preguntasMap = {}, preguntasCatalog = {}, charts = {}, currentTab = 'tab-gen';
+        const mainGroupsList = ["Credibilidad", "Respeto", "Imparcialidad", "Compañerismo", "Orgullo", "Gestalt"];
+
+        // Nueva tabla de ponderación por puntos (1 al 5)
+        const scoreWeightMap = {
+            1: 0,
+            2: 40,
+            3: 55,
+            4: 85,
+            5: 100
+        };
+
+        const labelMap = {
+            1: "Casi siempre es falso",
+            2: "Frecuentemente es falso",
+            3: "A veces es falso/verdadero",
+            4: "Frecuentemente es verdad",
+            5: "Casi siempre es verdad"
+        };
+        const tmYellow = "#facc15";
+
+        function formatOneDecimal(num) {
+            return (Math.floor(num * 10) / 10).toFixed(1);
+        }
+
+        onAuthStateChanged(getAuth(), (user) => {
+            if (user) {
+                document.getElementById("auth-container").classList.add("hidden");
+                document.getElementById("dashboard-content").classList.remove("hidden");
+                document.getElementById("btn-logout").classList.remove("hidden");
+                document.getElementById("main-content").classList.remove("items-center", "justify-center");
+                loadData();
+            } else {
+                document.getElementById("auth-container").classList.remove("hidden");
+                document.getElementById("dashboard-content").classList.add("hidden");
+                document.getElementById("btn-logout").classList.add("hidden");
+                document.getElementById("main-content").classList.add("items-center", "justify-center");
+            }
+        });
+
+        document.getElementById("login-form").onsubmit = async (e) => {
+            e.preventDefault();
+            try { await signInWithEmailAndPassword(getAuth(), document.getElementById("login-email").value, document.getElementById("login-password").value); }
+            catch (e) { alert("Error: " + e.message); }
+        };
+
+        document.getElementById("btn-logout").onclick = () => signOut(getAuth());
+
+        async function loadData() {
+            try {
+                const snapPreg = await getDocs(collection(db, "preguntas"));
+                snapPreg.docs.forEach(d => {
+                    const p = d.data();
+                    if (p.texto) {
+                        preguntasMap[p.texto] = {
+                            grupo: p.grupo,
+                            categoria: p.categoriaPadre || "General",
+                            sub: p.subDimension || "Sin subdimensión"
+                        };
+                        if (p.opciones && (p.grupo === "Demográficos" || p.tipo === "demografico")) {
+                            preguntasCatalog[p.texto] = p.opciones.map(opt => typeof opt === 'object' ? (opt.texto || opt.opcion || opt.label || JSON.stringify(opt)) : opt);
+                        }
+                    }
+                });
+
+                const snap = await getDocs(collection(db, "respuestas"));
+                respuestas = snap.docs.map(d => d.data());
+
+                const depts = [...new Set(respuestas.map(r => r.depto || r.departamento || "Sin Área"))];
+                const deptOptionsHtml = '<option value="todos">Toda la Empresa</option>' + depts.map(d => `<option value="${d}">${d}</option>`).join('');
+
+                document.getElementById("filter-dept").innerHTML = deptOptionsHtml;
+                document.getElementById("filter-demo-dept").innerHTML = deptOptionsHtml;
+
+                const selQ = document.getElementById("select-q");
+                let qs = new Set();
+                respuestas.forEach(r => (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const txt = q.preguntaTexto || q.pregunta;
+                    const pInfo = preguntasMap[txt] || {};
+                    const isOportunidades = txt && txt.toLowerCase().includes("oportunidad");
+                    const isAbiertaUnica = txt && (txt.toLowerCase().includes("único o poco común") || txt.toLowerCase().includes("cambiar una sola cosa"));
+                    if (txt && q.grupo !== "Demográficos" && q.tipo !== "demografico" && q.tipo !== "texto" && pInfo.grupo !== "Demográficos" && !isOportunidades && !isAbiertaUnica) {
+                        qs.add(txt);
+                    }
+                }));
+                selQ.innerHTML = Array.from(qs).map(q => `<option value="${q}">${q}</option>`).join('');
+                render();
+            } catch (e) { console.error(e); }
+        }
+
+        window.switchTab = (id, btn) => {
+            currentTab = id;
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            ['tab-gen', 'tab-preg', 'tab-grupos', 'tab-demo', 'tab-texto', 'tab-informe'].forEach(t => document.getElementById(t).classList.toggle('hidden', t !== id));
+            render();
+        };
+
+        window.hideGrupos = () => { document.getElementById('preguntas-del-grupo').classList.add('hidden'); document.getElementById('lista-grupos').classList.remove('hidden'); };
+
+        window.hideAreaDetails = () => {
+            document.getElementById('area-details-container').classList.add('hidden');
+            document.getElementById('grid-satisfaccion-area').parentElement.classList.remove('hidden');
+        };
+
+        window.showAreaDetails = (areaName) => {
+            document.getElementById('grid-satisfaccion-area').parentElement.classList.add('hidden');
+            const container = document.getElementById('area-details-container');
+            container.classList.remove('hidden');
+            document.getElementById('area-details-title').innerText = `DETALLE DE: ${areaName.toUpperCase()}`;
+
+            const fType = document.getElementById("filter-type").value;
+            const filtered = respuestas.filter(r => (r.depto || r.departamento || "Sin Área") === areaName && (fType === "todos" || r.evaluacion_tipo === fType));
+
+            const questionsMap = {};
+            filtered.forEach(r => {
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const txt = q.preguntaTexto || q.pregunta;
+                    const pInfo = preguntasMap[txt] || {};
+                    const isOportunidades = txt && txt.toLowerCase().includes("oportunidad");
+                    const isAbiertaUnica = txt && (txt.toLowerCase().includes("único o poco común") || txt.toLowerCase().includes("cambiar una sola cosa"));
+                    if (q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica || !txt) return;
+
+                    if (!questionsMap[txt]) {
+                        questionsMap[txt] = { totalPoints: 0, count: 0, votes: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+                    }
+                    const pts = Number(q.puntos) || 1;
+                    if (questionsMap[txt].votes[pts] !== undefined) questionsMap[txt].votes[pts]++;
+                    questionsMap[txt].totalPoints += (scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0);
+                    questionsMap[txt].count += 1;
+                });
+            });
+
+            const qContainer = document.getElementById('container-preguntas-area');
+            qContainer.innerHTML = "";
+
+            const keys = Object.keys(questionsMap);
+            if (keys.length === 0) {
+                qContainer.innerHTML = `<p class="text-slate-400 text-center py-4 bg-slate-900 rounded-xl border border-slate-800">No hay datos cuantitativos disponibles para este departamento con el filtro seleccionado.</p>`;
+                return;
+            }
+
+            keys.forEach(qText => {
+                const qData = questionsMap[qText];
+                const rawVal = qData.count > 0 ? (qData.totalPoints / qData.count) : 0;
+                const satisfaction = formatOneDecimal(rawVal);
+
+                let barsHtml = '';
+                [1, 2, 3, 4, 5].forEach(score => {
+                    const votes = qData.votes[score];
+                    const maxVotes = Math.max(...Object.values(qData.votes), 1);
+                    const widthPercent = (votes / maxVotes) * 100;
+                    const labelText = labelMap[score];
+                    let textColor = score <= 2 ? 'text-amber-500' : (score === 3 ? 'text-slate-400' : 'text-emerald-400');
+                    let barColor = score <= 2 ? 'bg-[#facc15]' : (score === 3 ? 'bg-slate-500' : 'bg-emerald-500');
+
+                    barsHtml += `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="${textColor}">${labelText}</span>
+                                <span class="text-slate-300">${votes} voto${votes === 1 ? '' : 's'}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${widthPercent}%"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                qContainer.innerHTML += `
+                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 tm-shadow space-y-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-800 pb-3">
+                            <h4 class="text-base font-extrabold text-white">${qText}</h4>
+                            <span class="text-xs font-black px-3 py-1.5 bg-[#facc15]/10 text-[#facc15] rounded-xl border border-[#facc15]/20 uppercase tracking-wider">${satisfaction}% SATISFACCIÓN</span>
+                        </div>
+                        <div class="space-y-3 pt-1">${barsHtml}</div>
+                    </div>
+                `;
+            });
+        };
+
+        window.showPreguntas = (grp) => {
+            document.getElementById('lista-grupos').classList.add('hidden');
+            document.getElementById('grupo-details-title').innerText = `DETALLE DEL GRUPO: ${grp.toUpperCase()}`;
+            const container = document.getElementById('container-preguntas-grupo');
+            container.innerHTML = "";
+            document.getElementById('preguntas-del-grupo').classList.remove('hidden');
+
+            const fType = document.getElementById("filter-type").value;
+            const fDept = document.getElementById("filter-dept").value;
+            const filtered = respuestas.filter(r => (fDept === "todos" || (r.depto || r.departamento || "Sin Área") === fDept) && (fType === "todos" || r.evaluacion_tipo === fType));
+
+            const hierarchy = {};
+
+            filtered.forEach(r => {
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const txt = q.preguntaTexto || q.pregunta;
+                    const pInfo = preguntasMap[txt] || { grupo: grp, categoria: "General", sub: "Sin subdimensión" };
+                    const isOportunidades = txt && txt.toLowerCase().includes("oportunidad");
+                    const isAbiertaUnica = txt && (txt.toLowerCase().includes("único o poco común") || txt.toLowerCase().includes("cambiar una sola cosa"));
+
+                    if (q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica) return;
+
+                    if (pInfo.grupo === grp && txt) {
+                        const catKey = pInfo.categoria.trim().toUpperCase();
+                        const subKey = pInfo.sub.trim().toUpperCase();
+
+                        if (!hierarchy[catKey]) hierarchy[catKey] = { originalName: pInfo.categoria, subs: {} };
+                        if (!hierarchy[catKey].subs[subKey]) hierarchy[catKey].subs[subKey] = { originalName: pInfo.sub, questions: {} };
+
+                        if (!hierarchy[catKey].subs[subKey].questions[txt]) {
+                            hierarchy[catKey].subs[subKey].questions[txt] = { totalPoints: 0, count: 0, votes: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+                        }
+
+                        const pts = Number(q.puntos) || 1;
+                        if (hierarchy[catKey].subs[subKey].questions[txt].votes[pts] !== undefined) {
+                            hierarchy[catKey].subs[subKey].questions[txt].votes[pts]++;
+                        }
+                        hierarchy[catKey].subs[subKey].questions[txt].totalPoints += (scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0);
+                        hierarchy[catKey].subs[subKey].questions[txt].count += 1;
+                    }
+                });
+            });
+
+            if (Object.keys(hierarchy).length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-4">No hay datos cuantitativos disponibles para este grupo con los filtros seleccionados.</p>`;
+                return;
+            }
+
+            Object.keys(hierarchy).forEach(catKey => {
+                const catObj = hierarchy[catKey];
+                let subDimTruncatedValues = [];
+
+                Object.keys(catObj.subs).forEach(subKey => {
+                    let subTotalPoints = 0, subCount = 0;
+                    const questionsObj = catObj.subs[subKey].questions;
+
+                    Object.keys(questionsObj).forEach(qText => {
+                        const qData = questionsObj[qText];
+                        subTotalPoints += qData.totalPoints;
+                        subCount += qData.count;
+                    });
+                    const subRaw = subCount > 0 ? (subTotalPoints / subCount) : 0;
+                    subDimTruncatedValues.push(Number(formatOneDecimal(subRaw)));
+                });
+
+                const catAvgNum = subDimTruncatedValues.length > 0 ? (subDimTruncatedValues.reduce((a, b) => a + b, 0) / subDimTruncatedValues.length) : 0;
+                const catSatisfaction = formatOneDecimal(catAvgNum);
+
+                container.innerHTML += `
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2 mt-6 mb-3">
+                        <h3 class="text-[#facc15] font-extrabold text-base uppercase"><i class="fa-solid fa-folder-open mr-2"></i> ${catObj.originalName}</h3>
+                        <span class="text-xs font-black px-3 py-1 bg-[#facc15]/20 text-[#facc15] rounded-lg border border-[#facc15]/30 uppercase">${catSatisfaction}% SATISFACCIÓN CATEGORÍA</span>
+                    </div>
+                `;
+
+                Object.keys(catObj.subs).forEach(subKey => {
+                    const subObj = catObj.subs[subKey];
+                    let subTotalPoints = 0, subCount = 0;
+
+                    Object.keys(subObj.questions).forEach(qText => {
+                        const qData = subObj.questions[qText];
+                        subTotalPoints += qData.totalPoints;
+                        subCount += qData.count;
+                    });
+                    const subSatisfaction = subCount > 0 ? formatOneDecimal(subTotalPoints / subCount) : "0.0";
+
+                    container.innerHTML += `
+                        <div class="flex justify-between items-center mt-4 mb-3 pl-3 border-l-4 border-[#facc15] bg-slate-950/40 p-2 rounded-r-lg">
+                            <h4 class="text-slate-300 font-bold uppercase text-xs">${subObj.originalName}</h4>
+                            <span class="text-[11px] font-black px-2.5 py-0.5 bg-slate-800 text-[#facc15] rounded border border-slate-700">${subSatisfaction}% SUBDIMENSIÓN</span>
+                        </div>
+                    `;
+
+                    Object.keys(subObj.questions).forEach(qText => {
+                        const qData = subObj.questions[qText];
+                        const satisfaction = qData.count > 0 ? formatOneDecimal(qData.totalPoints / qData.count) : "0.0";
+
+                        let barsHtml = '';
+                        [1, 2, 3, 4, 5].forEach(score => {
+                            const votes = qData.votes[score];
+                            const maxVotes = Math.max(...Object.values(qData.votes), 1);
+                            const widthPercent = (votes / maxVotes) * 100;
+                            const labelText = labelMap[score];
+                            let textColor = score <= 2 ? 'text-[#facc15]' : (score === 3 ? 'text-slate-400' : 'text-emerald-400');
+                            let barColor = score <= 2 ? 'bg-[#facc15]' : (score === 3 ? 'bg-slate-500' : 'bg-emerald-500');
+
+                            barsHtml += `
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span class="${textColor}">${labelText}</span>
+                                        <span class="text-slate-300">${votes} voto${votes === 1 ? '' : 's'}</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                        <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${widthPercent}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+
+                        container.innerHTML += `
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3 mb-4">
+                                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-900 pb-2">
+                                    <h5 class="text-sm font-bold text-slate-100">${qText}</h5>
+                                    <span class="text-[11px] font-black px-2.5 py-1 bg-[#facc15]/10 text-[#facc15] rounded-lg border border-[#facc15]/20 uppercase tracking-wider">${satisfaction}% SATISFACCIÓN</span>
+                                </div>
+                                <div class="space-y-2 pt-1">${barsHtml}</div>
+                            </div>
+                        `;
+                    });
+                });
+            });
+        };
+
+        function render() {
+            const fDept = document.getElementById("filter-dept").value;
+            const fType = document.getElementById("filter-type").value;
+            let data = respuestas.filter(r => (fDept === "todos" || (r.depto || r.departamento || "Sin Área") === fDept) && (fType === "todos" || r.evaluacion_tipo === fType));
+
+            const areaSatisfaccion = {};
+            const groupPercentages = {};
+            let bestG = "N/A", maxP = -1, worstG = "N/A", minP = 101;
+
+            const allDepts = [...new Set(respuestas.map(r => r.depto || r.departamento || "Sin Área"))];
+
+            allDepts.forEach(deptName => {
+                const deptData = respuestas.filter(r => (r.depto || r.departamento || "Sin Área") === deptName && (fType === "todos" || r.evaluacion_tipo === fType));
+                if (deptData.length === 0) return;
+
+                let deptGroupValues = [];
+                mainGroupsList.forEach(grp => {
+                    const hierarchy = {};
+                    deptData.forEach(r => {
+                        (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                            const txt = q.preguntaTexto || q.pregunta;
+                            const pInfo = preguntasMap[txt] || { grupo: grp, categoria: "General", sub: "Sin subdimensión" };
+                            const isOportunidades = txt && txt.toLowerCase().includes("oportunidad");
+                            const isAbiertaUnica = txt && (txt.toLowerCase().includes("único o poco común") || txt.toLowerCase().includes("cambiar una sola cosa"));
+
+                            if (q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica) return;
+
+                            if (pInfo.grupo === grp && txt) {
+                                const catKey = pInfo.categoria.trim().toUpperCase();
+                                const subKey = pInfo.sub.trim().toUpperCase();
+
+                                if (!hierarchy[catKey]) hierarchy[catKey] = { subs: {} };
+                                if (!hierarchy[catKey].subs[subKey]) hierarchy[catKey].subs[subKey] = { questions: {} };
+
+                                if (!hierarchy[catKey].subs[subKey].questions[txt]) {
+                                    hierarchy[catKey].subs[subKey].questions[txt] = { totalPoints: 0, count: 0 };
+                                }
+                                const pts = Number(q.puntos) || 1;
+                                hierarchy[catKey].subs[subKey].questions[txt].totalPoints += (scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0);
+                                hierarchy[catKey].subs[subKey].questions[txt].count += 1;
+                            }
+                        });
+                    });
+
+                    let catTruncatedList = [];
+                    Object.keys(hierarchy).forEach(catKey => {
+                        const catObj = hierarchy[catKey];
+                        let subDimTruncatedValues = [];
+
+                        Object.keys(catObj.subs).forEach(subKey => {
+                            let subTotalPoints = 0, subCount = 0;
+                            const questionsObj = catObj.subs[subKey].questions;
+                            Object.keys(questionsObj).forEach(qText => {
+                                subTotalPoints += questionsObj[qText].totalPoints;
+                                subCount += questionsObj[qText].count;
+                            });
+                            const subRaw = subCount > 0 ? (subTotalPoints / subCount) : 0;
+                            subDimTruncatedValues.push(Number(formatOneDecimal(subRaw)));
+                        });
+
+                        if (subDimTruncatedValues.length > 0) {
+                            const catAvgNum = subDimTruncatedValues.reduce((a, b) => a + b, 0) / subDimTruncatedValues.length;
+                            catTruncatedList.push(Number(formatOneDecimal(catAvgNum)));
+                        }
+                    });
+
+                    if (catTruncatedList.length > 0) {
+                        const gAvg = catTruncatedList.reduce((a, b) => a + b, 0) / catTruncatedList.length;
+                        deptGroupValues.push(gAvg);
+                    }
+                });
+
+                const deptFinalAvg = deptGroupValues.length > 0 ? (deptGroupValues.reduce((a, b) => a + b, 0) / deptGroupValues.length) : 0;
+                areaSatisfaccion[deptName] = { sum: deptFinalAvg, tot: 1 };
+            });
+
+            document.getElementById("metric-total").innerText = data.length;
+
+            let groupValuesList = [];
+
+            mainGroupsList.forEach(grp => {
+                const hierarchy = {};
+                data.forEach(r => {
+                    (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                        const txt = q.preguntaTexto || q.pregunta;
+                        const pInfo = preguntasMap[txt] || { grupo: grp, categoria: "General", sub: "Sin subdimensión" };
+                        const isOportunidades = txt && txt.toLowerCase().includes("oportunidad");
+                        const isAbiertaUnica = txt && (txt.toLowerCase().includes("único o poco común") || txt.toLowerCase().includes("cambiar una sola cosa"));
+
+                        if (q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica) return;
+
+                        if (pInfo.grupo === grp && txt) {
+                            const catKey = pInfo.categoria.trim().toUpperCase();
+                            const subKey = pInfo.sub.trim().toUpperCase();
+
+                            if (!hierarchy[catKey]) hierarchy[catKey] = { subs: {} };
+                            if (!hierarchy[catKey].subs[subKey]) hierarchy[catKey].subs[subKey] = { questions: {} };
+
+                            if (!hierarchy[catKey].subs[subKey].questions[txt]) {
+                                hierarchy[catKey].subs[subKey].questions[txt] = { totalPoints: 0, count: 0 };
+                            }
+                            const pts = Number(q.puntos) || 1;
+                            hierarchy[catKey].subs[subKey].questions[txt].totalPoints += (scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0);
+                            hierarchy[catKey].subs[subKey].questions[txt].count += 1;
+                        }
+                    });
+                });
+
+                let catTruncatedList = [];
+                Object.keys(hierarchy).forEach(catKey => {
+                    const catObj = hierarchy[catKey];
+                    let subDimTruncatedValues = [];
+
+                    Object.keys(catObj.subs).forEach(subKey => {
+                        let subTotalPoints = 0, subCount = 0;
+                        const questionsObj = catObj.subs[subKey].questions;
+
+                        Object.keys(questionsObj).forEach(qText => {
+                            subTotalPoints += questionsObj[qText].totalPoints;
+                            subCount += questionsObj[qText].count;
+                        });
+                        const subRaw = subCount > 0 ? (subTotalPoints / subCount) : 0;
+                        subDimTruncatedValues.push(Number(formatOneDecimal(subRaw)));
+                    });
+
+                    if (subDimTruncatedValues.length > 0) {
+                        const catAvgNum = subDimTruncatedValues.reduce((a, b) => a + b, 0) / subDimTruncatedValues.length;
+                        catTruncatedList.push(Number(formatOneDecimal(catAvgNum)));
+                    }
+                });
+
+                if (grp === "Credibilidad") {
+                    const targetCategories = ["CAPACIDAD", "INTEGRIDAD", "COMUNICACIÓN"];
+                    let specificCatValues = [];
+
+                    Object.keys(hierarchy).forEach(catKey => {
+                        if (targetCategories.includes(catKey)) {
+                            const catObj = hierarchy[catKey];
+                            let subDimTruncatedValues = [];
+                            Object.keys(catObj.subs).forEach(subKey => {
+                                let subTotalPoints = 0, subCount = 0;
+                                const questionsObj = catObj.subs[subKey].questions;
+                                Object.keys(questionsObj).forEach(qText => {
+                                    subTotalPoints += questionsObj[qText].totalPoints;
+                                    subCount += questionsObj[qText].count;
+                                });
+                                const subRaw = subCount > 0 ? (subTotalPoints / subCount) : 0;
+                                subDimTruncatedValues.push(Number(formatOneDecimal(subRaw)));
+                            });
+                            if (subDimTruncatedValues.length > 0) {
+                                const catAvgNum = subDimTruncatedValues.reduce((a, b) => a + b, 0) / subDimTruncatedValues.length;
+                                specificCatValues.push(Number(formatOneDecimal(catAvgNum)));
+                            }
+                        }
+                    });
+
+                    if (specificCatValues.length > 0) {
+                        const gAvg = specificCatValues.reduce((a, b) => a + b, 0) / specificCatValues.length;
+                        groupPercentages[grp] = gAvg;
+                        groupValuesList.push(gAvg);
+                        if (gAvg > maxP) { maxP = gAvg; bestG = grp; }
+                        if (gAvg < minP) { minP = gAvg; worstG = grp; }
+                    } else {
+                        groupPercentages[grp] = 0;
+                    }
+                } else {
+                    if (catTruncatedList.length > 0) {
+                        const gAvg = catTruncatedList.reduce((a, b) => a + b, 0) / catTruncatedList.length;
+                        groupPercentages[grp] = gAvg;
+                        groupValuesList.push(gAvg);
+                        if (gAvg > maxP) { maxP = gAvg; bestG = grp; }
+                        if (gAvg < minP) { minP = gAvg; worstG = grp; }
+                    } else {
+                        groupPercentages[grp] = 0;
+                    }
+                }
+            });
+
+            const globalSatisfaction = groupValuesList.length > 0 ? (groupValuesList.reduce((a, b) => a + b, 0) / groupValuesList.length) : 0;
+            document.getElementById("metric-avg").innerText = formatOneDecimal(globalSatisfaction) + "%";
+
+            document.getElementById("metric-top").innerText = bestG;
+            document.getElementById("metric-worst").innerText = worstG;
+
+            if (currentTab === 'tab-gen') drawGen(groupPercentages, areaSatisfaccion, data);
+            else if (currentTab === 'tab-preg') drawPreg(data);
+            else if (currentTab === 'tab-grupos') drawGrps(groupPercentages);
+            else if (currentTab === 'tab-demo') drawDemo(data);
+            else if (currentTab === 'tab-texto') drawTexto(data);
+            else if (currentTab === 'tab-informe') drawInforme(groupPercentages, areaSatisfaccion, data);
+        }
+
+        function drawGen(groupPercentages, areaSatisfaccion, data) {
+            destroy('chart-part'); destroy('chart-groups');
+            const deptCounts = {};
+            data.forEach(r => deptCounts[r.depto || r.departamento || "Sin Área"] = (deptCounts[r.depto || r.departamento || "Sin Área"] || 0) + 1);
+            const palette = ['#facc15', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+            const labels = Object.keys(deptCounts);
+
+            charts['chart-part'] = new Chart(document.getElementById("chart-part"), {
+                type: 'doughnut',
+                data: { labels: labels, datasets: [{ data: Object.values(deptCounts), backgroundColor: labels.map((_, i) => palette[i % palette.length]) }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Participación por Área', color: 'white' }, legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } }
+            });
+
+            const gridArea = document.getElementById("grid-satisfaccion-area");
+            gridArea.innerHTML = Object.keys(areaSatisfaccion).map(area => {
+                const perc = formatOneDecimal(areaSatisfaccion[area].sum);
+                return `<div onclick="showAreaDetails('${area}')" class="cursor-pointer bg-slate-800 p-4 rounded-lg border border-slate-700 hover:border-[#facc15] transition-all">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase truncate">${area}</p>
+                    <h3 class="text-xl font-black text-[#facc15]">${perc}%</h3>
+                </div>`;
+            }).join('');
+
+            charts['chart-groups'] = new Chart(document.getElementById("chart-groups"), {
+                type: 'bar',
+                data: { labels: Object.keys(groupPercentages), datasets: [{ label: '% Satisfacción', data: Object.values(groupPercentages), backgroundColor: tmYellow, borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100, ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: 'white' }, grid: { display: false } } }, plugins: { title: { display: true, text: 'Efectividad por Grupo', color: 'white' }, legend: { display: false } } }
+            });
+        }
+
+        function drawPreg(data) {
+            destroy('chart-dist');
+            const qTxt = document.getElementById("select-q").value;
+
+            let isDemographic = false;
+            let counts = {};
+
+            data.forEach(r => {
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    if ((q.preguntaTexto || q.pregunta) === qTxt) {
+                        if (q.grupo === "Demográficos" || q.tipo === 'demografico') {
+                            isDemographic = true;
+                            const opt = typeof q.texto === 'object' ? (q.texto.texto || q.texto.opcion) : (q.texto || q.opcionTexto);
+                            if (opt) counts[opt] = (counts[opt] || 0) + 1;
+                        }
+                    }
+                });
+            });
+
+            const catOpts = preguntasCatalog[qTxt];
+            if (catOpts && Array.isArray(catOpts) && catOpts.length > 0) {
+                isDemographic = true;
+            }
+
+            if (isDemographic) {
+                let availableOptions = catOpts && catOpts.length > 0 ? catOpts : Object.keys(counts);
+                let labels = [];
+                let values = [];
+
+                availableOptions.forEach(opt => {
+                    labels.push(opt);
+                    values.push(counts[opt] || 0);
+                });
+
+                charts['chart-dist'] = new Chart(document.getElementById("chart-dist"), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{ data: values, backgroundColor: tmYellow, borderRadius: 6 }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: 'Conteo de respuestas demográficas', color: 'white' }, legend: { display: false } },
+                        scales: {
+                            y: { ticks: { stepSize: 1, color: 'white' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            x: { ticks: { color: 'white' }, grid: { display: false } }
+                        }
+                    }
+                });
+            } else {
+                const dist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+                data.forEach(r => (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    if ((q.preguntaTexto || q.pregunta) === qTxt) {
+                        const pts = Number(q.puntos) || 1;
+                        if (dist[pts] !== undefined) dist[pts]++;
+                    }
+                }));
+
+                charts['chart-dist'] = new Chart(document.getElementById("chart-dist"), {
+                    type: 'bar',
+                    data: { labels: Object.values(labelMap), datasets: [{ data: Object.values(dist), backgroundColor: '#3b82f6', borderRadius: 6 }] },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: 'Conteo de votos', color: 'white' }, legend: { display: false } },
+                        scales: {
+                            y: { ticks: { stepSize: 1, color: 'white' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            x: { ticks: { color: 'white' }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function drawGrps(groupPercentages) {
+            const list = document.getElementById('lista-grupos');
+            list.innerHTML = "";
+
+            mainGroupsList.forEach(g => {
+                const rawVal = groupPercentages[g] !== undefined ? groupPercentages[g] : 0;
+                const perc = formatOneDecimal(rawVal);
+                list.innerHTML += `
+                    <div onclick="showPreguntas('${g}')" class="cursor-pointer p-6 bg-slate-900 rounded-2xl border border-slate-800 hover:border-[#facc15] tm-shadow transition-all space-y-2">
+                        <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">${g}</p>
+                        <h3 class="text-3xl font-black text-[#facc15]">${perc}%</h3>
+                        <p class="text-[11px] text-slate-500 uppercase">Clic para ver detalle jerárquico</p>
+                    </div>
+                `;
+            });
+        }
+
+        function drawDemo(data) {
+            const cont = document.getElementById('container-demo');
+            cont.innerHTML = "";
+
+            const selectedDemoDept = document.getElementById("filter-demo-dept").value;
+            const filteredData = data.filter(r => selectedDemoDept === "todos" || (r.depto || r.departamento || "Sin Área") === selectedDemoDept);
+
+            const demoMap = {};
+            filteredData.forEach(r => {
+                const depto = r.depto || r.departamento || "Sin Área";
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    if (q.grupo === "Demográficos" || q.tipo === 'demografico') {
+                        const qTxt = q.preguntaTexto || q.pregunta;
+                        const optTxt = typeof q.texto === 'object' ? (q.texto.texto || q.texto.opcion) : (q.texto || q.opcionTexto);
+                        if (qTxt && optTxt) {
+                            if (!demoMap[qTxt]) demoMap[qTxt] = {};
+                            if (!demoMap[qTxt][optTxt]) demoMap[qTxt][optTxt] = [];
+                            if (!demoMap[qTxt][optTxt].includes(depto)) {
+                                demoMap[qTxt][optTxt].push(depto);
+                            }
+                        }
+                    }
+                });
+            });
+
+            if (Object.keys(demoMap).length === 0) {
+                cont.innerHTML = `<p class="text-slate-400 text-center py-4 col-span-2">No hay datos demográficos registrados para este filtro.</p>`;
+                return;
+            }
+
+            Object.keys(demoMap).forEach(qTxt => {
+                let optionsHtml = '';
+                const optionsObj = demoMap[qTxt];
+
+                Object.keys(optionsObj).forEach(optTxt => {
+                    const deptosList = optionsObj[optTxt];
+                    const deptosBadges = deptosList.map(d => `<span class="bg-[#facc15]/10 text-[#facc15] border border-[#facc15]/20 px-2 py-0.5 rounded text-xs font-bold uppercase">${d}</span>`).join(' ');
+
+                    optionsHtml += `
+                        <div class="space-y-2 bg-slate-950 p-3 rounded-lg border border-slate-800">
+                            <div class="text-sm font-bold text-slate-200">${optTxt}</div>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <span class="text-[10px] text-slate-400 uppercase font-bold">Áreas participantes:</span>
+                                ${deptosBadges}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                cont.innerHTML += `
+                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
+                        <h4 class="text-base font-extrabold text-white">${qTxt}</h4>
+                        <div class="space-y-3 pt-1">${optionsHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function drawTexto(data) {
+            const cont = document.getElementById('container-texto');
+            cont.innerHTML = "";
+            let count = 0;
+
+            data.forEach(r => {
+                const depto = r.depto || r.departamento || "Área General";
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const textoJustificacion = q.justificacion || q.comentario || (q.tipo === 'texto' ? q.texto : null);
+
+                    if (textoJustificacion && typeof textoJustificacion === 'string' && textoJustificacion.trim().length > 0) {
+                        count++;
+                        const preguntaRef = q.preguntaTexto || q.pregunta || "Comentario Abierto / Justificación";
+                        cont.innerHTML += `
+                            <div class="p-5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                                <div class="flex justify-between items-center text-xs font-bold text-[#facc15] border-b border-slate-900 pb-2">
+                                    <span><i class="fa-solid fa-comment-dots mr-1"></i> ${preguntaRef}</span>
+                                    <span class="bg-slate-900 px-2.5 py-1 rounded-lg text-slate-400">${depto}</span>
+                                </div>
+                                <p class="text-sm text-slate-200 leading-relaxed">${textoJustificacion}</p>
+                            </div>
+                        `;
+                    }
+                });
+            });
+
+            if (count === 0) {
+                cont.innerHTML = `<p class="text-slate-400 text-center py-6">No hay comentarios abiertos ni justificaciones registradas todavía para este filtro.</p>`;
+            }
+        }
+
+        function drawInforme(groupPercentages, areaSatisfaccion, data) {
+            const container = document.getElementById('container-informe-content');
+
+            let totalVal = Object.values(groupPercentages).reduce((a, b) => a + b, 0);
+            let avgGlobal = Object.keys(groupPercentages).length > 0 ? totalVal / Object.keys(groupPercentages).length : 0;
+
+            let sortedGroups = Object.entries(groupPercentages).sort((a, b) => a[1] - b[1]);
+            let sortedAreas = Object.entries(areaSatisfaccion).sort((a, b) => a[1].sum - b[1].sum);
+
+            let focosRojosGrupos = sortedGroups.filter(g => g[1] < 85);
+
+            const questionStats = {};
+            data.forEach(r => {
+                const depto = r.depto || r.departamento || "Sin Área";
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const qTxt = q.preguntaTexto || q.pregunta;
+                    const pInfo = preguntasMap[qTxt] || {};
+                    const isOportunidades = qTxt && qTxt.toLowerCase().includes("oportunidad");
+                    const isAbiertaUnica = qTxt && (qTxt.toLowerCase().includes("único o poco común") || qTxt.toLowerCase().includes("cambiar una sola cosa"));
+
+                    if (!qTxt || q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica) return;
+
+                    if (!questionStats[qTxt]) {
+                        questionStats[qTxt] = { totalPoints: 0, count: 0, areas: {}, pInfo: pInfo };
+                    }
+                    const pts = Number(q.puntos) || 1;
+                    const val = scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0;
+
+                    questionStats[qTxt].totalPoints += val;
+                    questionStats[qTxt].count += 1;
+
+                    if (!questionStats[qTxt].areas[depto]) {
+                        questionStats[qTxt].areas[depto] = { sum: 0, count: 0 };
+                    }
+                    questionStats[qTxt].areas[depto].sum += val;
+                    questionStats[qTxt].areas[depto].count += 1;
+                });
+            });
+
+            let lowQuestionsHtml = '';
+            let lowCount = 0;
+
+            Object.entries(questionStats).forEach(([qTxt, stats]) => {
+                const qAvg = stats.count > 0 ? stats.totalPoints / stats.count : 0;
+                if (qAvg < 85) {
+                    lowCount++;
+                    const pInfo = stats.pInfo || {};
+                    const grupoLabel = pInfo.grupo ? pInfo.grupo.toUpperCase() : "GENERAL";
+                    const categoriaLabel = pInfo.categoria ? pInfo.categoria.toUpperCase() : "GENERAL";
+                    const subLabel = pInfo.sub ? pInfo.sub.toUpperCase() : "";
+
+                    let sortedQAreas = Object.entries(stats.areas).map(([d, dStats]) => [d, dStats.sum / dStats.count]).sort((a, b) => a[1] - b[1]);
+                    let areasBadges = sortedQAreas.map(([d, dAvg]) => `<span class="bg-slate-900 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase"><span class="text-red-400">${formatOneDecimal(dAvg)}%</span> - ${d}</span>`).join(' ');
+
+                    lowQuestionsHtml += `
+                        <div class="bg-slate-950 p-4 rounded-xl border border-red-500/30 space-y-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="bg-[#facc15]/10 text-[#facc15] border border-[#facc15]/20 px-2.5 py-0.5 rounded text-[10px] font-black uppercase"><i class="fa-solid fa-layer-group mr-1"></i> ${grupoLabel}</span>
+                                <span class="bg-slate-900 text-slate-300 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase">${categoriaLabel}</span>
+                                ${subLabel ? `<span class="bg-slate-900 text-slate-400 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] font-medium uppercase">${subLabel}</span>` : ''}
+                            </div>
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-900 pb-2">
+                                <h5 class="text-sm font-bold text-slate-100"><i class="fa-solid fa-circle-question text-red-400 mr-2"></i> ${qTxt}</h5>
+                                <span class="text-xs font-black px-3 py-1 bg-red-500/10 text-red-400 rounded-lg border border-red-500/20 uppercase whitespace-nowrap">${formatOneDecimal(qAvg)}% PROMEDIO</span>
+                            </div>
+                            <div class="space-y-1 pt-1">
+                                <p class="text-[10px] text-slate-400 uppercase font-bold">Desglose de áreas que influyeron en este puntaje bajo:</p>
+                                <div class="flex flex-wrap gap-2 pt-1">${areasBadges}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (lowCount === 0) {
+                lowQuestionsHtml = `<p class="text-xs text-emerald-400 font-bold bg-slate-950 p-4 rounded-xl border border-emerald-500/20 text-center">¡Excelente noticia! No hay ninguna pregunta con un promedio menor al 85% con los filtros actuales.</p>`;
+            }
+
+            let informeComentariosHtml = '';
+            let comentariosCount = 0;
+            data.forEach(r => {
+                const depto = r.depto || r.departamento || "Área General";
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const textoJustificacion = q.justificacion || q.comentario || (q.tipo === 'texto' ? q.texto : null);
+                    if (textoJustificacion && typeof textoJustificacion === 'string' && textoJustificacion.trim().length > 0) {
+                        comentariosCount++;
+                        const preguntaRef = q.preguntaTexto || q.pregunta || "Comentario Abierto / Justificación";
+                        informeComentariosHtml += `
+                            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                                <div class="flex justify-between items-center text-xs font-bold text-[#facc15] border-b border-slate-900 pb-2">
+                                    <span><i class="fa-solid fa-comment-dots mr-1"></i> ${preguntaRef}</span>
+                                    <span class="bg-slate-900 px-2.5 py-1 rounded-lg text-slate-400 uppercase text-[10px]">${depto}</span>
+                                </div>
+                                <p class="text-xs text-slate-200 leading-relaxed">${textoJustificacion}</p>
+                            </div>
+                        `;
+                    }
+                });
+            });
+
+            if (comentariosCount === 0) {
+                informeComentariosHtml = `<p class="text-xs text-slate-400 italic">No hay comentarios ni justificaciones registradas para este filtro.</p>`;
+            }
+
+            let statusColor = avgGlobal >= 85 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20';
+            let diagnosisText = avgGlobal >= 85 ? "Indicador óptimo cumplido. La empresa alcanza el estándar mínimo de 85% en su clima y satisfacción general." : "Indicador por debajo de la meta (85%). Se requiere plan de acción inmediato en las dimensiones y preguntas señaladas para cumplir con el estándar.";
+
+            let gruposHtml = focosRojosGrupos.length > 0
+                ? focosRojosGrupos.map(g => `<li class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-red-500/30"><span class="font-bold text-slate-200 uppercase text-xs"><i class="fa-solid fa-triangle-exclamation text-red-400 mr-2"></i> ${g[0]}</span> <span class="text-red-400 font-black text-sm">${formatOneDecimal(g[1])}%</span></li>`).join('')
+                : `<p class="text-xs text-emerald-400 font-bold bg-slate-950 p-3 rounded-lg border border-emerald-500/20">Todas las dimensiones cumplen con el mínimo del 85%.</p>`;
+
+            let areasHtml = sortedAreas.length > 0
+                ? sortedAreas.map(ar => `<li class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800"><span class="font-bold text-slate-200 uppercase text-xs">${ar[0]}</span> <span class="text-[#facc15] font-black text-sm">${formatOneDecimal(ar[1].sum)}%</span></li>`).join('')
+                : `<p class="text-xs text-slate-400">No hay datos suficientes por área.</p>`;
+
+            container.innerHTML = `
+                <div class="p-6 rounded-2xl border ${statusColor} space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-sm font-black uppercase tracking-wider">Diagnóstico Global (Meta Mínima: 85%)</h4>
+                        <span class="text-2xl font-black">${formatOneDecimal(avgGlobal)}%</span>
+                    </div>
+                    <p class="text-xs leading-relaxed opacity-90">${diagnosisText}</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                        <h4 class="text-xs font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation"></i> Dimensiones por Debajo del 85%
+                        </h4>
+                        <p class="text-xs text-slate-400">Dimensiones evaluadas que no alcanzan el indicador meta y requieren atención:</p>
+                        <ul class="space-y-2">${gruposHtml}</ul>
+                    </div>
+
+                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                        <h4 class="text-xs font-black text-[#facc15] uppercase tracking-widest flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie"></i> Desempeño por Área / Departamento
+                        </h4>
+                        <p class="text-xs text-slate-400">Puntaje consolidado de satisfacción organizacional por cada área:</p>
+                        <ul class="space-y-2">${areasHtml}</ul>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <h4 class="text-xs font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-list-check"></i> Preguntas Críticas (Menores al 85% de Satisfacción) y Áreas Involucradas
+                    </h4>
+                    <p class="text-xs text-slate-400">Desglose detallado de qué preguntas específicas bajaron del estándar de 85% y qué departamentos influyeron más en dicha calificación:</p>
+                    <div class="space-y-3 pt-2">${lowQuestionsHtml}</div>
+                </div>
+
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <h4 class="text-xs font-black text-[#facc15] uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-comments"></i> Sección de Comentarios, Sugerencias y Justificaciones Abiertas
+                    </h4>
+                    <p class="text-xs text-slate-400">Recopilación de aportaciones y retroalimentación cualitativa aportada por el personal:</p>
+                    <div class="space-y-3 pt-2">${informeComentariosHtml}</div>
+                </div>
+            `;
+        }
+
+        function destroy(id) { if (charts[id]) charts[id].destroy(); }
+        ['filter-dept', 'filter-type', 'filter-demo-dept', 'select-q'].forEach(id => document.getElementById(id).onchange = render);
+    </script>
+</body>
+
+</html>
