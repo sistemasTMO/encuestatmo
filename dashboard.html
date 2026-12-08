@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel RH - TM de México</title>
+    <title>Panel RH - TMO de México</title>
     <link rel="icon" type="image/png" href="Roseta.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -34,72 +34,192 @@
         }
 
         /* Estilos exclusivos para la impresión limpia tipo reporte */
+        /* Oculto en pantalla, visible solo al imprimir */
+        .print-doc-header {
+            display: none;
+        }
+
         @media print {
             @page {
-                margin: 0.5cm;
+                size: letter portrait;
+                margin: 1.4cm 1.4cm 1.6cm 1.4cm;
             }
 
+            html,
             body {
-                background: white !important;
-                color: black !important;
+                background: #ffffff !important;
+                color: #111827 !important;
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+                font-size: 10pt !important;
+                line-height: 1.45 !important;
                 margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
+            /* Ocultar interfaz del panel, filtros, tarjetas KPI, pestañas y botones */
             header,
             .no-print,
             .nav-tab,
+            button,
+            #auth-container,
             #dashboard-content>div:not(#tab-informe),
-            .flex.border-b,
-            .grid.grid-cols-2 {
+            #tab-informe button,
+            .screen-informe-header {
                 display: none !important;
             }
 
-            #tab-informe {
+            .print-doc-logo {
                 display: block !important;
-                background: white !important;
+                height: 36px !important;
+                width: auto !important;
+                max-width: 140px !important;
+                object-fit: contain !important;
+            }
+
+            #main-content {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            #dashboard-content,
+            #tab-informe,
+            #tab-informe.hidden {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
                 border: none !important;
                 box-shadow: none !important;
-                padding: 0 !important;
-                color: black !important;
-                width: 100% !important;
+                border-radius: 0 !important;
             }
 
-            #tab-informe * {
-                color: black !important;
-                border-color: #cbd5e1 !important;
+            /* Encabezado formal del documento */
+            .print-doc-header {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important;
+                border-bottom: 2px solid #111827 !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 14px !important;
             }
 
+            .print-doc-title {
+                font-size: 15pt !important;
+                font-weight: 800 !important;
+                color: #111827 !important;
+                letter-spacing: -0.02em !important;
+                margin: 0 !important;
+                text-transform: uppercase !important;
+            }
+
+            .print-doc-meta {
+                text-align: right !important;
+                font-size: 8.5pt !important;
+                color: #4b5563 !important;
+                line-height: 1.35 !important;
+            }
+
+            /* Estilo sobrio de reporte para tarjetas y bloques */
             #tab-informe .bg-slate-950,
             #tab-informe .bg-slate-900 {
-                background: #f8fafc !important;
-                border: 1px solid #e2e8f0 !important;
+                background: #ffffff !important;
+                border: 1px solid #d1d5db !important;
+                border-radius: 6px !important;
+                box-shadow: none !important;
             }
 
-            #tab-informe .text-white {
-                color: #0f172a !important;
+            /* Permitir que la cuadrícula de Dimensiones y Áreas fluya debajo del diagnóstico */
+            #tab-informe .grid.grid-cols-1.md\:grid-cols-2 {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+                break-inside: auto !important;
+                page-break-inside: auto !important;
             }
 
-            #tab-informe .text-slate-400 {
-                color: #64748b !important;
+            /* Evitar que una pregunta crítica o renglón se parta a la mitad */
+            #tab-informe .p-6.rounded-2xl,
+            #tab-informe .bg-slate-950.p-4.rounded-xl,
+            #tab-informe li {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
             }
 
-            #tab-informe .text-red-400 {
-                color: #dc2626 !important;
+            #tab-informe li {
+                padding: 6px 10px !important;
+                margin-bottom: 4px !important;
             }
 
-            #tab-informe [class*="text-"] {
-                color: #000000 !important;
+            /* Compactar espaciados para aprovechar mejor cada hoja */
+            #tab-informe .space-y-6>*+*,
+            #tab-informe .space-y-4>*+*,
+            #tab-informe .space-y-3>*+* {
+                margin-top: 8px !important;
             }
 
-            #tab-informe div[style*="overflow"],
+            #tab-informe .p-6 {
+                padding: 12px !important;
+            }
+
+            #tab-informe .p-4 {
+                padding: 10px !important;
+            }
+
+            /* Asegurar visibilidad y legibilidad de textos, preguntas, promedios y etiquetas */
+            #tab-informe h4,
+            #tab-informe h5 {
+                color: #111827 !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            #tab-informe h5 {
+                display: block !important;
+                font-size: 10pt !important;
+                font-weight: 700 !important;
+                margin: 4px 0 !important;
+            }
+
+            #tab-informe .flex.flex-col.md\:flex-row {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                gap: 10px !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            #tab-informe p,
+            #tab-informe span,
+            #tab-informe li {
+                color: #1f2937 !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            #tab-informe span[class*="rounded"] {
+                background: #f9fafb !important;
+                border: 1px solid #d1d5db !important;
+                color: #111827 !important;
+            }
+
+            /* Evitar recortes por scrollbars o alturas fijas */
+            div[style*="overflow"],
             div[class*="overflow"] {
                 max-height: none !important;
                 overflow: visible !important;
             }
+        }
 
-            button {
-                display: none !important;
-            }
+        /* Oculto en pantalla, visible solo al imprimir */
+        .print-doc-header {
+            display: none;
         }
     </style>
 </head>
@@ -114,7 +234,7 @@
                 <i class="fa-solid fa-arrow-left mr-1"></i> Encuesta
             </a>
             <div class="flex items-center">
-                <img src="tmologo.png" alt="TM de México" class="h-9 w-auto object-contain ">
+                <img src="tmologo.png" alt="TMO de México" class="h-9 w-auto object-contain ">
             </div>
         </div>
         <button id="btn-logout"
@@ -268,17 +388,40 @@
 
             <div id="tab-informe"
                 class="hidden bg-slate-900 p-8 rounded-2xl border border-slate-800 space-y-8 tm-shadow">
-                <div class="border-b border-slate-800 pb-4 flex justify-between items-center">
+
+                <!-- Encabezado formal exclusivo para impresión -->
+                <div class="print-doc-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img src="logotmonegro.png" alt="TMO de México" class="print-doc-logo">
+                        <div>
+                            <p
+                                style="font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin: 0 0 2px 0;">
+                                TMO de México
+                            </p>
+                            <h2 class="print-doc-title">Informe de Resultados Encuesta de Clima Laboral Diciembre 2026 TMO de México.</h2>
+                        </div>
+                    </div>
+                    <div class="print-doc-meta" id="print-meta-info">
+                        <div><strong>Tipo:</strong> <span id="print-meta-type">Ambos Tipos</span></div>
+                        <div><strong>Área:</strong> <span id="print-meta-dept">Toda la Empresa</span></div>
+                        <div><strong>Emisión:</strong> <span id="print-meta-date"></span></div>
+                    </div>
+                </div>
+
+                <!-- Encabezado visible en pantalla -->
+                <div class="screen-informe-header border-b border-slate-800 pb-4 flex justify-between items-center">
                     <div>
                         <h3 class="text-xl font-black text-white uppercase tracking-wider">Informe de Resultados</h3>
                         <p class="text-xs text-slate-400 mt-1">Análisis automatizado de focos rojos, desempeño por área
-                            y cumplimiento de indicador general (≥ 85%)</p>
+                            y
+                            cumplimiento de indicador general (≥ 85%)</p>
                     </div>
-                    <button onclick="window.print()"
+                    <button onclick="prepareAndPrint()"
                         class="no-print bg-slate-800 hover:bg-[#facc15] hover:text-slate-950 text-slate-200 text-xs font-bold px-4 py-2 rounded-lg transition-all uppercase flex items-center gap-2 border border-slate-700">
                         <i class="fa-solid fa-print"></i> Imprimir Informe
                     </button>
                 </div>
+
                 <div id="container-informe-content" class="space-y-6"></div>
             </div>
         </div>
@@ -925,6 +1068,40 @@
             });
         }
 
+        window.prepareAndPrint = () => {
+            try {
+                const typeSelect = document.getElementById("filter-type");
+                const deptSelect = document.getElementById("filter-dept");
+
+                const typeLabel = typeSelect && typeSelect.selectedIndex >= 0
+                    ? typeSelect.options[typeSelect.selectedIndex].text
+                    : "Ambos Tipos";
+
+                const deptLabel = deptSelect && deptSelect.selectedIndex >= 0
+                    ? deptSelect.options[deptSelect.selectedIndex].text
+                    : "Toda la Empresa";
+
+                const now = new Date().toLocaleDateString("es-MX", {
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                });
+
+                const elType = document.getElementById("print-meta-type");
+                const elDept = document.getElementById("print-meta-dept");
+                const elDate = document.getElementById("print-meta-date");
+
+                if (elType) elType.textContent = typeLabel;
+                if (elDept) elDept.textContent = deptLabel;
+                if (elDate) elDate.textContent = now;
+
+                window.print();
+            } catch (err) {
+                console.error("Error al preparar impresión:", err);
+                window.print();
+            }
+        };
+
         function drawDemo(data) {
             const cont = document.getElementById('container-demo');
             cont.innerHTML = "";
@@ -1026,20 +1203,53 @@
             let focosRojosGrupos = sortedGroups.filter(g => g[1] < 85);
 
             const questionStats = {};
-            data.forEach(r => {
-                const depto = r.depto || r.departamento || "Sin Área";
-                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
-                    const qTxt = q.preguntaTexto || q.pregunta;
-                    const pInfo = preguntasMap[qTxt] || {};
-                    const isOportunidades = qTxt && qTxt.toLowerCase().includes("oportunidad");
-                    const isAbiertaUnica = qTxt && (qTxt.toLowerCase().includes("único o poco común") || qTxt.toLowerCase().includes("cambiar una sola cosa"));
+            const respuestasAbiertas = [];
 
-                    if (!qTxt || q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica) return;
+            data.forEach(r => {
+                const depto = r.depto || r.departamento || "Área General";
+
+                // Comentarios a nivel de encuesta (si existieran)
+                const docComment = r.comentario || r.justificacion || r.observaciones;
+                if (docComment && typeof docComment === 'string' && docComment.trim().length > 0) {
+                    respuestasAbiertas.push({
+                        pregunta: "Comentario General de la Encuesta",
+                        depto,
+                        respuesta: docComment.trim()
+                    });
+                }
+
+                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
+                    const qTxt = (q.preguntaTexto || q.pregunta || q.titulo || "").trim();
+                    const pInfo = preguntasMap[qTxt] || {};
+
+                    // Detectar si tiene texto abierto / justificación / respuesta escrita
+                    const textoAbierto =
+                        q.justificacion ||
+                        q.comentario ||
+                        q.observacion ||
+                        (q.tipo === 'texto' ? (q.texto ?? q.respuesta ?? q.valor) : null) ||
+                        (typeof q.respuesta === 'string' && isNaN(Number(q.respuesta)) ? q.respuesta : null);
+
+                    if (textoAbierto && String(textoAbierto).trim().length > 0) {
+                        respuestasAbiertas.push({
+                            pregunta: qTxt || "Pregunta Abierta / Justificación",
+                            depto,
+                            respuesta: String(textoAbierto).trim()
+                        });
+                    }
+
+                    const isOportunidades = qTxt.toLowerCase().includes("oportunidad");
+                    const isAbiertaUnica = qTxt.toLowerCase().includes("único o poco común") || qTxt.toLowerCase().includes("cambiar una sola cosa");
+
+                    if (!qTxt || q.grupo === "Demográficos" || q.tipo === 'texto' || q.tipo === 'demografico' || pInfo.grupo === "Demográficos" || isOportunidades || isAbiertaUnica) {
+                        return;
+                    }
 
                     if (!questionStats[qTxt]) {
-                        questionStats[qTxt] = { totalPoints: 0, count: 0, areas: {}, pInfo: pInfo };
+                        questionStats[qTxt] = { totalPoints: 0, count: 0, areas: {}, pInfo };
                     }
-                    const pts = Number(q.puntos) || 1;
+
+                    const pts = Number(q.puntos ?? q.valor ?? 1) || 1;
                     const val = scoreWeightMap[pts] !== undefined ? scoreWeightMap[pts] : 0;
 
                     questionStats[qTxt].totalPoints += val;
@@ -1061,30 +1271,48 @@
                 if (qAvg < 85) {
                     lowCount++;
                     const pInfo = stats.pInfo || {};
-                    const grupoLabel = pInfo.grupo ? pInfo.grupo.toUpperCase() : "GENERAL";
-                    const categoriaLabel = pInfo.categoria ? pInfo.categoria.toUpperCase() : "GENERAL";
+                    const grupoLabel = (pInfo.grupo || "GENERAL").toUpperCase();
+                    const categoriaLabel = (pInfo.categoria || "GENERAL").toUpperCase();
                     const subLabel = pInfo.sub ? pInfo.sub.toUpperCase() : "";
 
-                    let sortedQAreas = Object.entries(stats.areas).map(([d, dStats]) => [d, dStats.sum / dStats.count]).sort((a, b) => a[1] - b[1]);
-                    let areasBadges = sortedQAreas.map(([d, dAvg]) => `<span class="bg-slate-900 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase"><span class="text-red-400">${formatOneDecimal(dAvg)}%</span> - ${d}</span>`).join(' ');
+                    let sortedQAreas = Object.entries(stats.areas)
+                        .map(([d, dStats]) => [d, dStats.sum / dStats.count])
+                        .sort((a, b) => a[1] - b[1]);
+
+                    let areasBadges = sortedQAreas
+                        .map(([d, dAvg]) => `
+                    <span class="bg-slate-900 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-md text-[11px] font-bold uppercase">
+                        <span class="text-red-400">${formatOneDecimal(dAvg)}%</span> - ${d}
+                    </span>
+                `)
+                        .join(' ');
 
                     lowQuestionsHtml += `
-                        <div class="bg-slate-950 p-4 rounded-xl border border-red-500/30 space-y-3">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="bg-[#facc15]/10 text-[#facc15] border border-[#facc15]/20 px-2.5 py-0.5 rounded text-[10px] font-black uppercase"><i class="fa-solid fa-layer-group mr-1"></i> ${grupoLabel}</span>
-                                <span class="bg-slate-900 text-slate-300 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase">${categoriaLabel}</span>
-                                ${subLabel ? `<span class="bg-slate-900 text-slate-400 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] font-medium uppercase">${subLabel}</span>` : ''}
-                            </div>
-                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-900 pb-2">
-                                <h5 class="text-sm font-bold text-slate-100"><i class="fa-solid fa-circle-question text-red-400 mr-2"></i> ${qTxt}</h5>
-                                <span class="text-xs font-black px-3 py-1 bg-red-500/10 text-red-400 rounded-lg border border-red-500/20 uppercase whitespace-nowrap">${formatOneDecimal(qAvg)}% PROMEDIO</span>
-                            </div>
-                            <div class="space-y-1 pt-1">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold">Desglose de áreas que influyeron en este puntaje bajo:</p>
-                                <div class="flex flex-wrap gap-2 pt-1">${areasBadges}</div>
-                            </div>
-                        </div>
-                    `;
+                <div class="bg-slate-950 p-4 rounded-xl border border-red-500/30 space-y-3" style="break-inside: avoid;">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-[#facc15]/10 text-[#facc15] border border-[#facc15]/20 px-2.5 py-0.5 rounded text-[10px] font-black uppercase">
+                            <i class="fa-solid fa-layer-group mr-1"></i> ${grupoLabel}
+                        </span>
+                        <span class="bg-slate-900 text-slate-300 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase">
+                            ${categoriaLabel}
+                        </span>
+                        ${subLabel ? `
+                            <span class="bg-slate-900 text-slate-400 border border-slate-800 px-2.5 py-0.5 rounded text-[10px] font-medium uppercase">
+                                ${subLabel}
+                            </span>` : ''}
+                    </div>
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b border-slate-900 pb-2">
+                        <h5 class="text-sm font-bold text-slate-100 block">${qTxt}</h5>
+                        <span class="text-xs font-black px-3 py-1 bg-red-500/10 text-red-400 rounded-lg border border-red-500/20 uppercase whitespace-nowrap">
+                            ${formatOneDecimal(qAvg)}% PROMEDIO
+                        </span>
+                    </div>
+                    <div class="space-y-1 pt-1">
+                        <p class="text-[10px] text-slate-400 uppercase font-bold">Desglose de áreas que influyeron en este puntaje bajo:</p>
+                        <div class="flex flex-wrap gap-2 pt-1">${areasBadges}</div>
+                    </div>
+                </div>
+            `;
                 }
             });
 
@@ -1092,86 +1320,89 @@
                 lowQuestionsHtml = `<p class="text-xs text-emerald-400 font-bold bg-slate-950 p-4 rounded-xl border border-emerald-500/20 text-center">¡Excelente noticia! No hay ninguna pregunta con un promedio menor al 85% con los filtros actuales.</p>`;
             }
 
-            let informeComentariosHtml = '';
-            let comentariosCount = 0;
-            data.forEach(r => {
-                const depto = r.depto || r.departamento || "Área General";
-                (r.respuestasDetalladas || r.respuestas || []).forEach(q => {
-                    const textoJustificacion = q.justificacion || q.comentario || (q.tipo === 'texto' ? q.texto : null);
-                    if (textoJustificacion && typeof textoJustificacion === 'string' && textoJustificacion.trim().length > 0) {
-                        comentariosCount++;
-                        const preguntaRef = q.preguntaTexto || q.pregunta || "Comentario Abierto / Justificación";
-                        informeComentariosHtml += `
-                            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
-                                <div class="flex justify-between items-center text-xs font-bold text-[#facc15] border-b border-slate-900 pb-2">
-                                    <span><i class="fa-solid fa-comment-dots mr-1"></i> ${preguntaRef}</span>
-                                    <span class="bg-slate-900 px-2.5 py-1 rounded-lg text-slate-400 uppercase text-[10px]">${depto}</span>
-                                </div>
-                                <p class="text-xs text-slate-200 leading-relaxed">${textoJustificacion}</p>
-                            </div>
-                        `;
-                    }
-                });
-            });
+            const informeComentariosHtml = respuestasAbiertas.length > 0
+                ? respuestasAbiertas.map(item => `
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2" style="break-inside: avoid;">
+                <div class="flex justify-between items-center gap-2 text-xs font-bold text-[#facc15] border-b border-slate-900 pb-2">
+                    <span><i class="fa-solid fa-comment-dots mr-1"></i> ${item.pregunta}</span>
+                    <span class="bg-slate-900 px-2.5 py-1 rounded-lg text-slate-400 uppercase text-[10px] whitespace-nowrap">${item.depto}</span>
+                </div>
+                <p class="text-xs text-slate-200 leading-relaxed whitespace-pre-line">${item.respuesta}</p>
+            </div>
+        `).join('')
+                : `<p class="text-xs text-slate-400 italic">No hay comentarios ni justificaciones registradas para este filtro.</p>`;
 
-            if (comentariosCount === 0) {
-                informeComentariosHtml = `<p class="text-xs text-slate-400 italic">No hay comentarios ni justificaciones registradas para este filtro.</p>`;
-            }
+            let statusColor = avgGlobal >= 85
+                ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                : 'text-red-400 bg-red-500/10 border-red-500/20';
 
-            let statusColor = avgGlobal >= 85 ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-red-400 bg-red-500/10 border-red-500/20';
-            let diagnosisText = avgGlobal >= 85 ? "Indicador óptimo cumplido. La empresa alcanza el estándar mínimo de 85% en su clima y satisfacción general." : "Indicador por debajo de la meta (85%). Se requiere plan de acción inmediato en las dimensiones y preguntas señaladas para cumplir con el estándar.";
+            let diagnosisText = avgGlobal >= 85
+                ? "Indicador óptimo cumplido. La empresa alcanza el estándar mínimo de 85% en su clima y satisfacción general."
+                : "Indicador por debajo de la meta (85%). Se requiere plan de acción inmediato en las dimensiones y preguntas señaladas para cumplir con el estándar.";
 
             let gruposHtml = focosRojosGrupos.length > 0
-                ? focosRojosGrupos.map(g => `<li class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-red-500/30"><span class="font-bold text-slate-200 uppercase text-xs"><i class="fa-solid fa-triangle-exclamation text-red-400 mr-2"></i> ${g[0]}</span> <span class="text-red-400 font-black text-sm">${formatOneDecimal(g[1])}%</span></li>`).join('')
+                ? focosRojosGrupos.map(g => `
+            <li class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-red-500/30">
+                <span class="font-bold text-slate-200 uppercase text-xs">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 mr-2"></i> ${g[0]}
+                </span>
+                <span class="text-red-400 font-black text-sm">${formatOneDecimal(g[1])}%</span>
+            </li>
+        `).join('')
                 : `<p class="text-xs text-emerald-400 font-bold bg-slate-950 p-3 rounded-lg border border-emerald-500/20">Todas las dimensiones cumplen con el mínimo del 85%.</p>`;
 
             let areasHtml = sortedAreas.length > 0
-                ? sortedAreas.map(ar => `<li class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800"><span class="font-bold text-slate-200 uppercase text-xs">${ar[0]}</span> <span class="text-[#facc15] font-black text-sm">${formatOneDecimal(ar[1].sum)}%</span></li>`).join('')
+                ? sortedAreas.map(ar => `
+            <li class="flex justify-between items-center bg-slate-950 p-3 rounded-lg border border-slate-800">
+                <span class="font-bold text-slate-200 uppercase text-xs">${ar[0]}</span>
+                <span class="text-[#facc15] font-black text-sm">${formatOneDecimal(ar[1].sum)}%</span>
+            </li>
+        `).join('')
                 : `<p class="text-xs text-slate-400">No hay datos suficientes por área.</p>`;
 
             container.innerHTML = `
-                <div class="p-6 rounded-2xl border ${statusColor} space-y-3">
-                    <div class="flex justify-between items-center">
-                        <h4 class="text-sm font-black uppercase tracking-wider">Diagnóstico Global (Meta Mínima: 85%)</h4>
-                        <span class="text-2xl font-black">${formatOneDecimal(avgGlobal)}%</span>
-                    </div>
-                    <p class="text-xs leading-relaxed opacity-90">${diagnosisText}</p>
-                </div>
+        <div class="p-6 rounded-2xl border ${statusColor} space-y-3" style="break-inside: avoid;">
+            <div class="flex justify-between items-center">
+                <h4 class="text-sm font-black uppercase tracking-wider">Diagnóstico Global (Meta Mínima: 85%)</h4>
+                <span class="text-2xl font-black">${formatOneDecimal(avgGlobal)}%</span>
+            </div>
+            <p class="text-xs leading-relaxed opacity-90">${diagnosisText}</p>
+        </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
-                        <h4 class="text-xs font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
-                            <i class="fa-solid fa-circle-exclamation"></i> Dimensiones por Debajo del 85%
-                        </h4>
-                        <p class="text-xs text-slate-400">Dimensiones evaluadas que no alcanzan el indicador meta y requieren atención:</p>
-                        <ul class="space-y-2">${gruposHtml}</ul>
-                    </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" style="break-inside: avoid;">
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                <h4 class="text-xs font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation"></i> Dimensiones por Debajo del 85%
+                </h4>
+                <p class="text-xs text-slate-400">Dimensiones evaluadas que no alcanzan el indicador meta y requieren atención:</p>
+                <ul class="space-y-2">${gruposHtml}</ul>
+            </div>
 
-                    <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
-                        <h4 class="text-xs font-black text-[#facc15] uppercase tracking-widest flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie"></i> Desempeño por Área / Departamento
-                        </h4>
-                        <p class="text-xs text-slate-400">Puntaje consolidado de satisfacción organizacional por cada área:</p>
-                        <ul class="space-y-2">${areasHtml}</ul>
-                    </div>
-                </div>
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+                <h4 class="text-xs font-black text-[#facc15] uppercase tracking-widest flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie"></i> Desempeño por Área / Departamento
+                </h4>
+                <p class="text-xs text-slate-400">Puntaje consolidado de satisfacción organizacional por cada área:</p>
+                <ul class="space-y-2">${areasHtml}</ul>
+            </div>
+        </div>
 
-                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
-                    <h4 class="text-xs font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
-                        <i class="fa-solid fa-list-check"></i> Preguntas Críticas (Menores al 85% de Satisfacción) y Áreas Involucradas
-                    </h4>
-                    <p class="text-xs text-slate-400">Desglose detallado de qué preguntas específicas bajaron del estándar de 85% y qué departamentos influyeron más en dicha calificación:</p>
-                    <div class="space-y-3 pt-2">${lowQuestionsHtml}</div>
-                </div>
+        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+            <h4 class="text-xs font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
+                <i class="fa-solid fa-list-check"></i> Preguntas Críticas (Menores al 85% de Satisfacción) y Áreas Involucradas
+            </h4>
+            <p class="text-xs text-slate-400">Desglose detallado de qué preguntas específicas bajaron del estándar de 85% y qué departamentos influyeron más en dicha calificación:</p>
+            <div class="space-y-3 pt-2">${lowQuestionsHtml}</div>
+        </div>
 
-                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
-                    <h4 class="text-xs font-black text-[#facc15] uppercase tracking-widest flex items-center gap-2">
-                        <i class="fa-solid fa-comments"></i> Sección de Comentarios, Sugerencias y Justificaciones Abiertas
-                    </h4>
-                    <p class="text-xs text-slate-400">Recopilación de aportaciones y retroalimentación cualitativa aportada por el personal:</p>
-                    <div class="space-y-3 pt-2">${informeComentariosHtml}</div>
-                </div>
-            `;
+        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4">
+            <h4 class="text-xs font-black text-[#facc15] uppercase tracking-widest flex items-center gap-2">
+                <i class="fa-solid fa-comments"></i> Sección de Comentarios, Sugerencias y Justificaciones Abiertas
+            </h4>
+            <p class="text-xs text-slate-400">Recopilación de aportaciones y retroalimentación cualitativa aportada por el personal:</p>
+            <div class="space-y-3 pt-2">${informeComentariosHtml}</div>
+        </div>
+    `;
         }
 
         function destroy(id) { if (charts[id]) charts[id].destroy(); }
