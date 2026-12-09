@@ -67,16 +67,19 @@
             #auth-container,
             #dashboard-content>div:not(#tab-informe):not(#tab-todas-py-r),
             #tab-informe button,
-            .screen-informe-header {
+            .screen-informe-header,
+            #tab-todas-py-r>div:first-of-type:not(.print-doc-header) {
                 display: none !important;
             }
 
             .print-doc-logo {
                 display: block !important;
-                height: 36px !important;
+                height: 38px !important;
                 width: auto !important;
-                max-width: 140px !important;
+                max-width: 150px !important;
                 object-fit: contain !important;
+                visibility: visible !important;
+                opacity: 1 !important;
             }
 
             #main-content {
@@ -118,16 +121,21 @@
             /* Encabezado formal del documento */
             .print-doc-header {
                 display: flex !important;
+                flex-direction: row !important;
                 justify-content: space-between !important;
-                align-items: flex-end !important;
+                align-items: center !important;
+                gap: 16px !important;
                 border-bottom: 2px solid #111827 !important;
-                padding-bottom: 8px !important;
-                margin-bottom: 12px !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 14px !important;
+                background: #ffffff !important;
+                visibility: visible !important;
+                opacity: 1 !important;
                 break-inside: avoid !important;
             }
 
             .print-doc-title {
-                font-size: 13.5pt !important;
+                font-size: 13pt !important;
                 font-weight: 800 !important;
                 color: #111827 !important;
                 letter-spacing: -0.02em !important;
@@ -140,6 +148,7 @@
                 font-size: 8.5pt !important;
                 color: #4b5563 !important;
                 line-height: 1.35 !important;
+                flex-shrink: 0 !important;
             }
 
             /* Estilo sobrio de reporte para tarjetas y bloques */
@@ -404,7 +413,8 @@
                     id="btn-tab-informe"><i class="fa-solid fa-file-contract mr-1"></i> Informe de Resultados</button>
                 <button type="button" onclick="switchTab('tab-todas-py-r', this)"
                     class="nav-tab px-2 py-2 text-xs uppercase font-bold whitespace-nowrap flex items-center gap-1.5"
-                    id="btn-tab-todas-py-r"><i class="fa-solid fa-list-check text-[#facc15]"></i> Preguntas Generales</button>
+                    id="btn-tab-todas-py-r"><i class="fa-solid fa-list-check text-[#facc15]"></i> Todas las Preguntas y
+                    Respuestas</button>
             </div>
 
             <div id="tab-gen" class="no-print space-y-6">
@@ -478,7 +488,8 @@
 
                 <div class="print-doc-header">
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="logotmonegro.png" alt="TMO de México" class="print-doc-logo">
+                        <img src="logotmonegro.png" alt="TMO de México"
+                            onerror="this.onerror=null;this.src='tmologo.png';" class="print-doc-logo">
                         <div>
                             <p
                                 style="font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin: 0 0 2px 0;">
@@ -512,13 +523,33 @@
 
             <div id="tab-todas-py-r"
                 class="hidden bg-slate-900 p-5 md:p-6 rounded-xl border border-slate-800 space-y-6">
+                <div class="print-doc-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img src="logotmonegro.png" alt="TMO de México"
+                            onerror="this.onerror=null;this.src='tmologo.png';" class="print-doc-logo">
+                        <div>
+                            <p
+                                style="font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin: 0 0 2px 0;">
+                                TMO de México
+                            </p>
+                            <h2 class="print-doc-title">Preguntas y Respuestas Generales - Encuesta de Clima Laboral
+                                Diciembre 2026 TMO de México.</h2>
+                        </div>
+                    </div>
+                    <div class="print-doc-meta">
+                        <div><strong>Tipo:</strong> <span class="print-meta-type-sync">Ambos Tipos</span></div>
+                        <div><strong>Área:</strong> <span class="print-meta-dept-sync">Toda la Empresa</span></div>
+                        <div><strong>Emisión:</strong> <span class="print-meta-date-sync"></span></div>
+                    </div>
+                </div>
+
                 <div
                     class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
                         <h3 class="text-base md:text-lg font-black text-white uppercase tracking-wide">
-                            Reporte de General de Resultados
+                            Preguntas y Respuestas Generales
                         </h3>
-                      
+                       
                     </div>
 
                     <button type="button" onclick="printTodasPreguntasYRespuestas()"
@@ -718,6 +749,10 @@
             if (elType) elType.textContent = typeLabel;
             if (elDept) elDept.textContent = deptLabel;
             if (elDate) elDate.textContent = now;
+
+            document.querySelectorAll(".print-meta-type-sync").forEach(el => { el.textContent = typeLabel; });
+            document.querySelectorAll(".print-meta-dept-sync").forEach(el => { el.textContent = deptLabel; });
+            document.querySelectorAll(".print-meta-date-sync").forEach(el => { el.textContent = now; });
         }
 
         window.printTodasPreguntasYRespuestas = () => {
@@ -727,6 +762,9 @@
             };
             try {
                 actualizarMetadatosImpresion();
+                if (!document.getElementById("container-todas-py-r").innerHTML.trim()) {
+                    drawTodasPreguntasYRespuestas(getFilteredData());
+                }
                 document.body.classList.add("printing-todas-py-r");
                 window.addEventListener("afterprint", limpiar);
                 window.print();
